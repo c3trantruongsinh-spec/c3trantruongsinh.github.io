@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ban Giám hiệu, tổ chuyên môn, kế hoạch giáo dục và biểu mẫu của Trường THCS và THPT Trần Trường Sinh.">
+<title>Tổ chức và chuyên môn | Trần Trường Sinh</title>
+<link rel="icon" href="../images/logo.jpg">
+<link rel="stylesheet" href="organization.css?v=1">
+<script defer src="organization.config.js?v=1"></script>
+<script defer src="organization.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<header class="masthead"><div class="wrap head-inner">
+  <a class="identity" href="../index.html"><img src="../images/logo.jpg" width="52" height="52" alt=""><span>Trường THCS và THPT<br><strong>Trần Trường Sinh</strong></span></a>
+  <a class="home" href="../index.html">Trang chủ</a>
+</div></header>
+<main id="main" class="wrap">
+  <div class="crumb"><a href="../index.html">Trang chủ</a> / <span aria-current="page">Tổ chức và chuyên môn</span></div>
+  <div class="hero">
+    <p class="eyebrow">Thông tin nhà trường</p>
+    <h1>Tổ chức và chuyên môn</h1>
+    <p>Tra cứu đầu mối phụ trách, phân công kế hoạch giáo dục và biểu mẫu.</p>
+  </div>
+  <nav class="sections" aria-label="Danh mục thông tin">
+    <a href="#ban-giam-hieu">Ban Giám hiệu</a><a href="#to-chuyen-mon">Tổ chuyên môn</a>
+    <a href="#ke-hoach">Kế hoạch giáo dục</a><a href="#bieu-mau">Biểu mẫu và tài liệu</a>
+  </nav>
+  <div class="tools panel" data-tools hidden>
+    <label>Năm học<select data-year></select></label>
+    <p>Liên kết tài liệu mở trong Google Drive; quyền xem do nhà trường quản lý.</p>
+  </div>
+  <p id="source-hint" class="source-hint" role="status" aria-live="polite">Đang tải danh mục…</p>
+  <noscript><p class="panel">Vui lòng bật JavaScript để tra cứu danh mục.</p></noscript>
+  <section id="ban-giam-hieu" class="panel"><h2>Ban Giám hiệu</h2><div data-list="ban-giam-hieu"></div></section>
+  <section id="to-chuyen-mon" class="panel"><h2>Tổ chuyên môn</h2><div data-list="to-chuyen-mon"></div></section>
+  <section id="ke-hoach" class="panel">
+    <h2>Phân công kế hoạch giáo dục</h2>
+    <div class="filters" data-filter-group="ke-hoach" hidden>
+      <label>Tổ chuyên môn<select data-filter="team"></select></label>
+      <label>Khối<select data-filter="grade"></select></label>
+      <label>Môn học<select data-filter="subject"></select></label>
+      <label>Tìm nhanh<input type="search" autocomplete="off" data-search placeholder="Tên kế hoạch, môn…"></label>
+      <button type="button" data-clear>Đặt lại bộ lọc</button>
+    </div>
+    <p class="result-count" data-count="ke-hoach" role="status" aria-live="polite"></p>
+    <div data-list="ke-hoach"></div>
+  </section>
+  <section id="bieu-mau" class="panel">
+    <h2>Biểu mẫu và tài liệu dùng chung</h2>
+    <div class="filters compact" data-filter-group="bieu-mau" hidden>
+      <label>Tìm biểu mẫu hoặc tài liệu<input type="search" autocomplete="off" data-search placeholder="Ví dụ: sinh hoạt tổ"></label>
+    </div>
+    <p class="result-count" data-count="bieu-mau" role="status" aria-live="polite"></p>
+    <div data-list="bieu-mau"></div>
+  </section>
+</main>
+<footer><div class="wrap">Trường THCS và THPT Trần Trường Sinh · Vĩnh Long</div></footer>
+</body>
+</html>
