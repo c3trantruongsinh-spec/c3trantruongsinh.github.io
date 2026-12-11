@@ -1,6 +1,33 @@
+/* Local styles: the two academic pages do not require Tailwind's CDN. */
+.academic-page{margin:0;background:#f7fafc;color:#2d3748;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.academic-page *, .academic-page *::before,.academic-page *::after{box-sizing:border-box}
+.academic-page :is(h1,h2,h3,h4,p,ul){margin:0}
+.academic-page ul{list-style:none;padding:0}
+.academic-page a{color:inherit}
+.academic-wrap{max-width:1280px;margin-inline:auto;padding-inline:clamp(1rem,3vw,1.5rem)}
+.academic-top,.academic-footer{background:#0f2440;color:#fff;font-size:.78rem}
+.academic-top-row,.academic-header-row,.academic-contact,.academic-shortcuts,.academic-contact-link,.academic-brand,.academic-desktop-nav ul{display:flex;align-items:center;gap:.85rem}
+.academic-top-row,.academic-header-row{justify-content:space-between}
+.academic-top-row{min-height:2.25rem;flex-wrap:wrap;padding-block:.35rem}
+.academic-top a,.academic-brand{text-decoration:none}
+.academic-top a:hover{color:#ffea94}
+.academic-top i{color:#ecc94b;margin-right:.3rem}
+.academic-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #d8e1ed}
+.academic-header-row{min-height:4.4rem;padding-block:.5rem}
+.academic-brand{min-width:0;color:#1a365d!important}
+.academic-logo{width:54px;height:54px;object-fit:contain;flex:none}
+.academic-school-name h1{font-size:.9rem;line-height:1.25;font-weight:800}
+.academic-school-name p{color:#896302;font-size:.72rem;font-weight:750;letter-spacing:.06em;margin-top:.2rem}
+.academic-desktop-nav ul{gap:.2rem}
+.academic-menu-button{display:none;background:#edf4fc;border:1px solid #9eb0c8;color:#1a365d;border-radius:.55rem;padding:.5rem;min-height:44px;font-weight:700;white-space:nowrap}
+.academic-mobile-nav{display:none;border-top:1px solid #d8e1ed}
+.academic-footer{text-align:center;padding-block:1.2rem}
+.academic{padding-block:clamp(1.15rem,4vw,2.5rem)}
+@media(max-width:959px){.academic-desktop-nav{display:none}.academic-menu-button{display:inline-block}.academic-mobile-nav:not(.hidden){display:block}.academic-mobile-nav ul{padding-block:.3rem}}
+@media(max-width:660px){.academic-contact,.academic-meeting{display:none}.academic-school-name h1{font-size:.77rem}.academic-logo{width:44px;height:44px}.academic-brand{gap:.5rem}}
 .academic [hidden]{display:none!important}
 .academic{--navy:#1a365d;--dark:#0f2440;--gold:#ecc94b;--line:#d8e1ed;--muted:#475b73}
-.academic-crumb{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.academic-crumb a{text-decoration:underline}
+.academic .academic-crumb{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.academic-crumb a{text-decoration:underline}
 .academic-hero{border-radius:1.25rem;background:linear-gradient(125deg,var(--dark),#2c5282);color:#fff;display:flex;align-items:flex-start;gap:1rem;padding:clamp(1.2rem,4vw,2.55rem);margin-bottom:1.15rem}
 .academic-hero h2{font-size:clamp(1.65rem,4vw,2.7rem);font-weight:800;line-height:1.15;margin:.25rem 0 .5rem}
 .academic-hero p{margin:0;color:#e9f1fb;line-height:1.5}.academic-hero .academic-eyebrow{font-weight:700;font-size:.82rem;color:#ffea94}
@@ -25,3 +52,8 @@
 .academic-lesson{display:grid;grid-template-columns:6.2rem 1fr;gap:.5rem;padding:.55rem .75rem;border-top:1px solid var(--line)}
 .academic-lesson span:first-child{font-size:.84rem;color:var(--muted)}
 @media(max-width:620px){.academic-controls{grid-template-columns:1fr}.academic-controls.academic-timetable{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-hero{gap:.65rem}}
+
+.academic a.academic-button{color:#fff}
+.academic p.academic-small{margin-top:.5rem}
+.academic-heading p.academic-small{margin-top:0}
+.academic p.academic-note{margin-top:.85rem}
