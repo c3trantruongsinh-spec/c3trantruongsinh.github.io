@@ -1,8 +1,5 @@
-// Nguồn duy nhất: link CSV xuất bản của tab Danh_muc chứa các mục đã duyệt.
-// Ví dụ cú pháp, không phải liên kết thật:
-// https://docs.google.com/spreadsheets/d/e/MA_XUAT_BAN/pub?gid=0&single=true&output=csv
-// Không dùng link /edit, không xuất bản bảng kiểm kê, không thay quyền các tệp Drive.
+// Chỉ dùng CSV xuất bản riêng tab Danh_muc. Quyền tệp Drive giữ nguyên.
 window.MEETING_STATIC_CATALOG = {
   source: 'sheets',
-  publishedCsv: '' // Dán URL CSV thực tế giữa hai dấu nháy.
+  publishedCsv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ84TfINjMknj6wP48Ppn6yN4nY3K7-QSeHd7Y_50sXpKNpwMxEMTMHwSMewbwcNb74m4uQom41p-wF/pub?gid=0&single=true&output=csv'
 };
