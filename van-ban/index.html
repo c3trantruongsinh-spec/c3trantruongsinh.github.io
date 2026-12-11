@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Tra cứu văn bản | Trần Trường Sinh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172b3d;font:15px/1.5 system-ui,sans-serif;background:#f3f6f9}header{background:#102e4b;color:white;padding:16px clamp(16px,4vw,55px)}header small{letter-spacing:.045em}h1{font-size:clamp(1.35rem,3vw,2rem);margin:2px 0}header a{color:#fff}
+main{max-width:1440px;margin:0 auto;padding:18px clamp(12px,3vw,32px)}section,form{background:white;border:1px solid #d5e0ea;border-radius:12px;padding:15px;margin:10px 0}
+.notice{background:#fff2d6;color:#674311;border:1px solid #ead8ac;padding:8px 12px;border-radius:7px}
+.grid{display:grid;grid-template-columns:1fr 3fr auto;gap:8px;align-items:end}.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}label{display:block;font-weight:650}input,select,button{font:inherit;border:1px solid #8da6be;border-radius:5px;min-height:40px;padding:6px 9px;background:#fff;color:#172b3d}input,select{width:100%}button{cursor:pointer}.primary{background:#1760a0;color:#fff;border-color:#1760a0}button[aria-pressed=true]{background:#1760a0;color:#fff;border-color:#1760a0}button:disabled{opacity:.52;cursor:default}details{margin-top:8px}summary{cursor:pointer;color:#12558e;font-weight:650}a{color:#095c9e}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e19b22;outline-offset:2px}
+table{border-collapse:collapse;width:100%;background:white}th,td{padding:10px 11px;text-align:left;vertical-align:top;border:1px solid #d9e4ee}th{background:#1e557e;color:white;font-weight:650}tbody tr:nth-child(even){background:#f5f9fd}td:nth-child(2){font-weight:700}td:nth-child(5){white-space:nowrap}.badge{display:inline-block;border-radius:3px;padding:2px 6px;background:#e3f1fb;color:#14466a;font-weight:650;white-space:nowrap}.files a,.files span{display:block;min-width:60px}.foot{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px}.status{margin:12px 0 8px;font-weight:650}.scroll{max-width:100%;overflow:auto;border:1px solid #d8e4ee;border-radius:9px}th{border-color:#3d6587}td{overflow-wrap:anywhere}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.query{grid-column:span 2;grid-row:2}.grid button{grid-column:2;grid-row:1}table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{padding:9px 10px;margin-bottom:8px;border:1px solid #ceddeb;border-radius:6px}td{padding:3px 0;border:none}td:before{content:attr(data-label) ": ";font-weight:650;color:#365370}td:nth-child(3){font-size:1.05rem;font-weight:650}.files a,.files span{display:inline}}
+</style></head>
+<body><header><small>TRƯỜNG THCS VÀ THPT TRẦN TRƯỜNG SINH</small><h1>Tra cứu văn bản Trường và Sở</h1><a id="back" href="../index.html">Về cổng thông tin trường</a> <a href="../MeetingSystem/index.html">Sinh hoạt chuyên môn</a></header>
+<main><p class="notice" id="notice" hidden></p>
+<form id="filters" autocomplete="off"><div class="grid">
+<label>Tìm theo<select id="mode"><option value="summary">Trích yếu</option><option value="number">Số, ký hiệu</option><option value="issuer">Đơn vị ban hành</option><option value="all">Tất cả trường</option></select></label>
+<label class="query">Từ khóa<input id="term" type="search" placeholder="Nhập từ khóa hoặc số, ký hiệu" maxlength="150"></label>
+<button class="primary" type="submit">Tìm kiếm</button></div>
+<details><summary>Tìm kiếm nâng cao</summary><div class="more">
+<label>Nguồn<select id="source"><option value="">Tất cả</option><option value="Trường">Văn bản Trường</option><option value="Sở">Văn bản Sở</option></select></label>
+<label>Loại văn bản<select id="kind"><option value="">Tất cả</option></select></label>
+<label>Từ ngày<input type="date" id="from"></label><label>Đến ngày<input type="date" id="through"></label>
+<label>Sắp xếp<select id="sort"><option value="new">Mới nhất</option><option value="old">Cũ nhất</option></select></label>
+</div></details><button type="button" id="recent" aria-pressed="false" style="margin-top:8px">Văn bản mới trong 7 ngày</button> <button type="reset" style="margin-top:8px">Xóa bộ lọc</button></form>
+<p class="status" id="status" role="status"></p><button id="load" type="button" hidden>Thử tải lại</button>
+<div class="scroll"><table aria-label="Kết quả tra cứu văn bản"><thead><tr id="heading"></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="foot"><button id="prev" type="button">Trang trước</button><span id="pages"></span><button id="next" type="button">Trang sau</button></div></main>
+<script src="documents.config.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const norm=(text='')=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
+const labels=['Nguồn','Số, ký hiệu','Trích yếu','Loại văn bản','Ngày ban hành','Đơn vị ban hành','Tệp'];
+const size=10;
+const vnFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'});
+const now=new Date(), vnToday=vnFmt.format(now), vnFrom=vnFmt.format(new Date(+now-6*86400000));
+let onlyRecent=new URLSearchParams(location.search).get('moi')==='1';
+function recentControls(){el('recent').setAttribute('aria-pressed',String(onlyRecent));}
+let all=[],page=1,ready=false;
+function make(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n;}
+for(const label of labels){const head=make('th',label);head.scope='col';el('heading').append(head);}
+function drive(value){
+ try {const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+ if(u.hostname==='drive.google.com' && /^\/file\/d\/[\w-]+\/(?:view|preview)\/?$/.test(u.pathname)) return u.href;
+ if(u.hostname==='docs.google.com' && /^\/(?:document|spreadsheets|presentation)\/d\/[\w-]+\/(?:edit|view|preview)\/?$/.test(u.pathname))return u.href;
+ }catch(_){}
+ return '';
+}
+function render(){
+ if(!ready)return;
+ const input=norm(el('term').value), compact=input.replace(/ /g,''), mode=el('mode').value, from=el('from').value, through=el('through').value;
+ let list=from&&through&&from>through?[]:all.filter(r=>{
+  if(onlyRecent&&(r.date<vnFrom||r.date>vnToday))return false;
+  if((el('source').value&&el('source').value!==r.source)||(el('kind').value&&el('kind').value!==r.kind)||(from&&r.date<from)||(through&&r.date>through))return false;
+  const body=mode==='summary'?[r.summary,r.keys]:mode==='number'?[r.number]:mode==='issuer'?[r.issuer]:[r.summary,r.keys,r.number,r.issuer,r.kind,r.source];
+  return !input||input.split(' ').every(word=>norm(body.join(' ')).includes(word))||(mode==='all'||mode==='number'||mode==='summary')&&norm(r.number).replace(/ /g,'').includes(compact);
+ }).sort((a,b)=>(el('sort').value==='old'?1:-1)*a.date.localeCompare(b.date)||a.number.localeCompare(b.number,'vi'));
+ const total=Math.max(1,Math.ceil(list.length/size));page=Math.max(1,Math.min(page,total));
+ el('status').textContent=from&&through&&from>through?'Từ ngày không được sau Đến ngày.':list.length?list.length+' văn bản':'Không tìm thấy văn bản.';
+ if(onlyRecent)el('status').textContent+=' · Tính theo ngày ban hành';
+ el('pages').textContent=page+' / '+total;el('prev').disabled=page===1;el('next').disabled=page===total;
+ el('rows').replaceChildren(...list.slice((page-1)*size,page*size).map(r=>{
+  const tr=make('tr');const values=[r.source,r.number,r.summary,r.kind,r.date.split('-').reverse().join('/'),r.issuer];
+  values.forEach((v,i)=>{const td=make('td');td.dataset.label=labels[i];if(i===0){const badge=make('span',v);badge.className='badge';td.append(badge);}else td.textContent=v;tr.append(td);});
+  const td=make('td');td.dataset.label='Tệp';td.className='files';const u=drive(r.url);
+  if(u){const a=make('a','Mở tệp');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Mở tệp '+r.number);td.append(a);}else td.append(make('span','Minh họa'));
+  tr.append(td);return tr;
+ }));
+}
+function apply(rows){
+ all=Array.isArray(rows)?rows:[]; el('kind').replaceChildren(new Option('Tất cả',''),...[...new Set(all.map(r=>r.kind).filter(Boolean))].sort().map(k=>new Option(k,k)));
+ ready=true;page=1;el('load').hidden=true;render();
+}
+const form=el('filters');
+form.addEventListener('input',()=>{page=1;render();});
+form.addEventListener('change',()=>{page=1;render();});
+form.addEventListener('submit',e=>{e.preventDefault();page=1;render();});
+form.addEventListener('reset',()=>setTimeout(()=>{onlyRecent=false;recentControls();page=1;render();},0));
+el('recent').onclick=()=>{onlyRecent=!onlyRecent;recentControls();page=1;render();};recentControls();
+el('prev').onclick=()=>{page--;render();};el('next').onclick=()=>{page++;render();};
+// No Firebase, no sign-in and no Cloud Run on this page.
+const COLUMNS=['Nguồn','Số, ký hiệu','Trích yếu','Loại văn bản','Ngày ban hành','Đơn vị ban hành','Liên kết','Từ khóa'];
+function parseCSV(raw){
+ const rows=[];let row=[],cell='',quoted=false,closed=false;
+ const text=raw.replace(/^\uFEFF/,'');
+ const push=()=>{row.push(cell);cell='';closed=false;};
+ const next=()=>{push();if(row.some(s=>s.trim()))rows.push(row);row=[];if(rows.length>3001)throw new Error('Quá giới hạn 3.000 dòng.');};
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=ch;}
+  else if(ch===',')push();
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;next();}
+  else if(ch==='"'&&!cell&&!closed)quoted=true;
+  else if(ch==='"'||closed)throw new Error('Sai định dạng CSV.');
+  else cell+=ch;
+ }
+ if(quoted)throw new Error('Sai định dạng CSV.');
+ if(row.length||cell||closed)next();
+ const head=rows.shift();
+ if(!head||head.length!==COLUMNS.length||!COLUMNS.every((v,i)=>head[i].trim()===v))throw new Error('Sai tiêu đề danh mục.');
+ return rows.map(cols=>{
+  if(cols.length!==COLUMNS.length)throw new Error('Một dòng không đủ 8 cột.');
+  const [source,number,summary,kind,date,issuer,link,keys]=cols.map(x=>x.trim());
+  const url=drive(link);
+  const d=new Date(date+'T00:00:00Z');
+  if(!['Trường','Sở'].includes(source)||!number||!summary||!kind||!issuer||!url||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date)throw new Error('Một dòng thiếu dữ liệu hoặc sai liên kết/ngày.');
+  return {source,number,summary,kind,date,issuer,url,keys};
+ });
+}
+function publishedURL(raw){
+ const u=new URL(raw);
+ if(u.origin!=='https://docs.google.com'||u.username||u.password||u.port||!/^\/spreadsheets\/d\/e\/[\w-]+\/pub$/.test(u.pathname)||u.searchParams.get('output')!=='csv')throw new Error('Cần link CSV đã xuất bản.');
+ const gid=u.searchParams.get('gid');
+ if(gid===null||!/^\d+$/.test(gid))throw new Error('Cần link tab Danh_muc.');
+ const url=new URL(u.origin+u.pathname);
+ url.searchParams.set('gid',gid);url.searchParams.set('single','true');url.searchParams.set('output','csv');
+ return url;
+}
+let seq=0;
+async function load(){
+ const run=++seq;
+ if(window.LOCAL_CATALOG){
+  el('notice').hidden=false;
+  el('notice').textContent='Bản thử cục bộ: 11 văn bản Sở tháng 11/2026 và 2 dòng Trường minh họa. Mở tệp gốc vẫn theo quyền Drive.';
+  apply(window.LOCAL_CATALOG);return;
+ }
+ ready=false;all=[];el('rows').replaceChildren();el('pages').textContent='';
+ el('prev').disabled=el('next').disabled=true;el('load').hidden=true;
+ el('status').textContent='Đang tải danh mục…';
+ try{
+  const cfg=window.MEETING_STATIC_CATALOG||{};
+  if(cfg.source!=='sheets'||!cfg.publishedCsv){
+   el('status').textContent='Danh mục đang được chuẩn bị. Chưa có văn bản để tra cứu trên trang này.';
+   return;
+ }
+ const url=publishedURL(cfg.publishedCsv);
+  const response=await fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('Không tải được tệp.');
+  const raw=await response.text();if(raw.length>3000000)throw Error('Danh mục quá lớn.');
+  const rows=parseCSV(raw);if(run!==seq)return;
+  apply(rows);
+  if(!rows.length)el('status').textContent='Chưa có văn bản trong danh mục đã duyệt.';
+ }catch(_){
+  if(run!==seq)return;
+  el('status').textContent='Chưa tải được danh mục. Thầy/cô thử lại hoặc báo văn thư.';
+  el('load').hidden=false;
+ }
+}
+el('load').onclick=load;load();
+</script></body></html>

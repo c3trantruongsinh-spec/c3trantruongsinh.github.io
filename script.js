@@ -67,6 +67,119 @@
       .replace(/'/g, '&#039;');
   }
 
+  function showReadIssue(el) {
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.setAttribute('role', 'status');
+    el.replaceChildren(document.createTextNode('Chưa tải được dữ liệu. '));
+    var retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'publish-secondary'; retry.textContent = 'Thử lại';
+    retry.addEventListener('click', function () { window.location.reload(); });
+    el.appendChild(retry);
+  }
+
+  function publicRead(el, action) {
+    var timer;
+    return Promise.race([
+      Promise.resolve().then(function () {
+        if (!db) throw new Error('Firestore chưa sẵn sàng');
+        return action();
+      }),
+      new Promise(function (_, reject) {
+        timer = setTimeout(function () { reject(new Error('Quá thời gian chờ')); }, 12000);
+      })
+    ]).finally(function () { clearTimeout(timer); });
+  }
+
+  function safeArticleUrl(value, localImages) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    if (localImages && /^images\/[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(value)) return value;
+    try {
+      var url = new URL(value);
+      return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : '';
+    } catch (_) { return ''; }
+  }
+
+  function articleVideo(value) {
+    try {
+      var url = new URL(getVideoEmbedUrl(value || ''));
+      if (url.protocol === 'https:' && !url.username && !url.password &&
+          ((['www.youtube.com','www.youtube-nocookie.com'].includes(url.hostname) && /^\/embed\/[\w-]+$/.test(url.pathname)) ||
+          (url.hostname === 'drive.google.com' && /^\/file\/d\/[\w-]+\/preview$/.test(url.pathname)))) return url.href;
+    } catch (_) {}
+    return '';
+  }
+
+  // Rebuild allowed article elements as fresh DOM nodes. Preserve text formatting
+  // and published media without reusing editor-supplied active attributes.
+  function sanitizeNews(html) {
+    var source = document.createElement('template'); source.innerHTML = html || '';
+    var result = document.createElement('div');
+    var allowed = new Set('P DIV SPAN H1 H2 H3 H4 H5 H6 BR STRONG B EM I U S STRIKE SUB SUP OL UL LI BLOCKQUOTE PRE CODE A IMG IFRAME TABLE TBODY THEAD TR TD TH'.split(' '));
+    var omit = new Set('SCRIPT STYLE TEMPLATE SVG MATH OBJECT EMBED INPUT BUTTON LINK META NOSCRIPT'.split(' '));
+    function rebuild(node, dest) {
+      if (node.nodeType === 3) { dest.appendChild(document.createTextNode(node.nodeValue)); return; }
+      if (node.nodeType !== 1 || omit.has(node.tagName)) return;
+      if (!allowed.has(node.tagName)) { Array.from(node.childNodes).forEach(function (x) { rebuild(x, dest); }); return; }
+      var tag = node.tagName, fresh = document.createElement(tag.toLowerCase());
+      if (tag === 'A') {
+        var href = safeArticleUrl(node.getAttribute('href'));
+        if (href) { fresh.href = href; fresh.rel = 'noopener noreferrer'; fresh.target = '_blank'; }
+      }
+      if (tag === 'IMG' || tag === 'IFRAME') {
+        var media = tag === 'IMG' ? safeArticleUrl(node.getAttribute('src'), true) : articleVideo(node.getAttribute('src'));
+        if (!media) return;
+        fresh.src = media; fresh.loading = 'lazy'; fresh.referrerPolicy = 'no-referrer';
+        if (tag === 'IMG') fresh.alt = node.getAttribute('alt') || '';
+        else { fresh.title = 'Video trong bài viết'; fresh.allowFullscreen = true; }
+      }
+      var safeClass = Array.from(node.classList).filter(function (x) { return /^ql-(align-(center|right|justify)|indent-[1-8]|direction-rtl)$/.test(x); });
+      if (safeClass.length) fresh.className = safeClass.join(' ');
+      var listType = node.getAttribute('data-list');
+      if (tag === 'LI' && listType === 'bullet') { fresh.style.listStyleType = 'disc'; fresh.setAttribute('data-list','bullet'); }
+      if (tag === 'LI' && listType === 'ordered') { fresh.style.listStyleType = 'decimal'; fresh.setAttribute('data-list','ordered'); }
+      Array.from(node.childNodes).forEach(function (x) { rebuild(x, fresh); });
+      dest.appendChild(fresh);
+    }
+    Array.from(source.content.childNodes).forEach(function (x) { rebuild(x, result); });
+    return result.innerHTML;
+  }
+
+  function drawNews(post, media, body) {
+    media.replaceChildren();
+    var video = articleVideo(post.videoLink);
+    var image = safeArticleUrl(post.image, true);
+    if (video) {
+      var frame = document.createElement('iframe');
+      frame.src = video; frame.title = 'Video bài viết'; frame.loading = 'lazy'; frame.allowFullscreen = true; frame.referrerPolicy = 'no-referrer';
+      media.appendChild(frame);
+    } else if (image) {
+      var photo = document.createElement('img'); photo.src = image; photo.alt = '';
+      photo.addEventListener('error', function () { photo.remove(); });
+      media.appendChild(photo);
+    }
+    body.innerHTML = sanitizeNews(post.content) || (post.excerpt ? '<p>' + escapeHTML(post.excerpt) + '</p>' : '');
+  }
+
+  function initArticlePage() {
+    var el = document.getElementById('articleStatus');
+    var id = new URLSearchParams(window.location.search).get('id') || '';
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) { el.textContent = 'Không tìm thấy bài viết.'; return; }
+    publicRead(el, function () { return db.collection(POSTS_COLLECTION).doc(id).get(); })
+      .then(function (snapshot) {
+        var post = snapshot.exists ? snapshot.data() : null;
+        if (!post || post.type !== 'news') { el.textContent = 'Không tìm thấy bài viết hoặc bài không còn công khai.'; return; }
+        document.getElementById('articleTitle').textContent = post.title || 'Tin tức';
+        document.title = (post.title || 'Tin tức') + ' | Trường THCS-THPT Trần Trường Sinh';
+        var date = getTimestamp(post);
+        document.getElementById('articleDate').textContent = date ? formatDateVN(date) : '';
+        drawNews(post, document.getElementById('articleMedia'), document.getElementById('articleBody'));
+        el.hidden = true;
+        document.getElementById('articleContent').hidden = false;
+      })
+      .catch(function () { showReadIssue(el); });
+  }
+
   function getTimestamp(post) {
     if (!post) return 0;
     if (post.createdAt && typeof post.createdAt.toDate === 'function') {
@@ -450,7 +563,7 @@
       post.createdAt && post.createdAt.toDate ? post.createdAt.toDate() : post.createdAt
     );
 
-    var href = '#';
+    var href = post.type === 'news' && post.id ? 'bai-viet.html?id=' + encodeURIComponent(post.id) : '#';
     var extraAttrs = '';
 
     if (post.type === 'announcement' && post.link) {
@@ -534,11 +647,11 @@
      ------------------------------------------------------- */
   function loadHomeNews() {
     var grid = document.getElementById('newsGrid');
-    if (!grid || !db) return;
+    if (!grid) return;
     var loading = document.getElementById('newsLoading');
     var empty = document.getElementById('newsEmpty');
 
-    db.collection(POSTS_COLLECTION).where('type', '==', 'news').get()
+    publicRead(loading, function () { return db.collection(POSTS_COLLECTION).where('type', '==', 'news').get(); })
       .then(function (snap) {
         var posts = [];
         snap.forEach(function (doc) {
@@ -555,18 +668,17 @@
       })
       .catch(function (err) {
         console.error('Lỗi tải tin tức:', err);
-        if (loading) loading.classList.add('hidden');
-        if (empty) empty.classList.remove('hidden');
+        showReadIssue(loading);
       });
   }
 
   function loadHomeAnnouncements() {
     var list = document.getElementById('announcementList');
-    if (!list || !db) return;
+    if (!list) return;
     var loading = document.getElementById('annLoading');
     var empty = document.getElementById('annEmpty');
 
-    db.collection(POSTS_COLLECTION).where('type', '==', 'announcement').get()
+    publicRead(loading, function () { return db.collection(POSTS_COLLECTION).where('type', '==', 'announcement').get(); })
       .then(function (snap) {
         var posts = [];
         snap.forEach(function (doc) {
@@ -583,8 +695,7 @@
       })
       .catch(function (err) {
         console.error('Lỗi tải thông báo:', err);
-        if (loading) loading.classList.add('hidden');
-        if (empty) empty.classList.remove('hidden');
+        showReadIssue(loading);
       });
   }
 
@@ -593,7 +704,7 @@
      ------------------------------------------------------- */
   function initArchiveNewsPage() {
     var grid = document.getElementById('archiveNewsGrid');
-    if (!grid || !db) return;
+    if (!grid) return;
 
     var loadingEl = document.getElementById('archiveNewsLoading');
     var emptyEl = document.getElementById('archiveNewsEmpty');
@@ -637,7 +748,7 @@
       });
     }
 
-    db.collection(POSTS_COLLECTION).where('type', '==', 'news').get()
+    publicRead(loadingEl, function () { return db.collection(POSTS_COLLECTION).where('type', '==', 'news').get(); })
       .then(function (snap) {
         snap.forEach(function (doc) {
           var d = doc.data(); d.id = doc.id; allPosts.push(d);
@@ -654,8 +765,7 @@
       })
       .catch(function (err) {
         console.error('Lỗi tải tin tức:', err);
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (emptyEl) emptyEl.classList.remove('hidden');
+        showReadIssue(loadingEl);
       });
   }
 
@@ -664,7 +774,7 @@
      ------------------------------------------------------- */
   function initArchiveAnnPage() {
     var list = document.getElementById('archiveAnnList');
-    if (!list || !db) return;
+    if (!list) return;
 
     var loadingEl = document.getElementById('archiveAnnLoading');
     var emptyEl = document.getElementById('archiveAnnEmpty');
@@ -708,7 +818,7 @@
       });
     }
 
-    db.collection(POSTS_COLLECTION).where('type', '==', 'announcement').get()
+    publicRead(loadingEl, function () { return db.collection(POSTS_COLLECTION).where('type', '==', 'announcement').get(); })
       .then(function (snap) {
         snap.forEach(function (doc) {
           var d = doc.data(); d.id = doc.id; allPosts.push(d);
@@ -725,8 +835,7 @@
       })
       .catch(function (err) {
         console.error('Lỗi tải thông báo:', err);
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (emptyEl) emptyEl.classList.remove('hidden');
+        showReadIssue(loadingEl);
       });
   }
   /* -------------------------------------------------------
@@ -788,6 +897,7 @@
     var quill = null;
     var quillEditorEl = document.getElementById('postContent');
     var quillToolbarEl = document.getElementById('quillToolbar');
+    var fallbackEl = document.getElementById('postContentFallback');
 
     if (typeof Quill !== 'undefined' && quillEditorEl && quillToolbarEl) {
       try {
@@ -811,9 +921,15 @@
       console.warn('[QuillJS] Không tìm thấy thư viện hoặc container. Kiểm tra CDN và id="postContent".');
     }
 
+    if (!quill && fallbackEl) {
+      fallbackEl.hidden = false;
+      if (quillEditorEl) quillEditorEl.hidden = true;
+      if (quillToolbarEl) quillToolbarEl.hidden = true;
+    }
+
     /* Helper: Lấy HTML từ Quill (có trim + kiểm tra rỗng) */
     function getQuillHTML() {
-      if (!quill) return '';
+      if (!quill) return fallbackEl && fallbackEl.value.trim() ? '<p>' + escapeHTML(fallbackEl.value.trim()).replace(/\r?\n/g, '<br>') + '</p>' : '';
       var html = quill.root.innerHTML || '';
       // Quill trả về "<p><br></p>" khi rỗng
       if (html === '<p><br></p>' || html === '<p></p>' || html.trim() === '') {
@@ -824,8 +940,8 @@
 
     /* Helper: Đặt HTML vào Quill (dùng clipboard API để giữ định dạng) */
     function setQuillHTML(html) {
-      if (!quill) return;
-      var safe = html || '';
+      var safe = sanitizeNews(html || '');
+      if (!quill) { if (fallbackEl) fallbackEl.value = stripHTML(safe.replace(/<br\s*\/?\s*>/gi, '\n')); return; }
       if (!safe) {
         quill.setText('');
         return;
@@ -877,7 +993,7 @@
         el.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
       }
       el.textContent = message;
-      setTimeout(function () { el.classList.add('hidden'); }, 5000);
+
     }
 
     /* =====================================================
@@ -963,7 +1079,9 @@
        ===================================================== */
     function updateFieldsVisibility() {
       var type = typeEl.value;
-
+      var workflow = document.getElementById('newsWorkflow');
+      if (workflow) workflow.hidden = type !== 'news';
+      refreshDraftControls();
       if (type === 'announcement') {
         if (fieldImage) fieldImage.classList.add('hidden');
         if (fieldVideo) fieldVideo.classList.add('hidden');
@@ -1009,14 +1127,85 @@
       if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i> Đăng bài';
       if (cancelEdit) cancelEdit.classList.add('hidden');
 
-      // Reset Quill
+      // Reset editor
+      if (fallbackEl) fallbackEl.value = '';
       if (quill) {
         quill.setText('');
-        quill.clear();
+        if (quill.history) quill.history.clear();
       }
 
       updateFieldsVisibility();
     }
+
+    // Drafts are intentionally not stored in the public Firestore posts collection.
+    function newsDraftKey() {
+      var uid = auth && auth.currentUser && auth.currentUser.uid;
+      return uid ? 'WEBTTS.newsDraft.v1.' + uid : '';
+    }
+    function readDraft() {
+      var key = newsDraftKey();
+      if (!key) return null;
+      try { return JSON.parse(localStorage.getItem(key)) || null; } catch (_) { return null; }
+    }
+    function sameDraft(draft, id) {
+      return id ? draft.id === id : !draft.id && draft.title === titleEl.value.trim();
+    }
+    function refreshDraftControls() {
+      var has = !!readDraft();
+      ['restoreNewsDraft', 'removeNewsDraft'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = !has;
+      });
+    }
+    function captureNews() {
+      return { title: titleEl.value.trim(), id: postIdEl.value.trim(), content: sanitizeNews(getQuillHTML()), image: imageEl.value.trim(), videoLink: videoEl ? videoEl.value.trim() : '' };
+    }
+    function bindWorkflow(id, handler) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', handler);
+    }
+    bindWorkflow('previewNews', function () {
+      var data = captureNews();
+      var modal = document.getElementById('newsPreviewDialog');
+      document.getElementById('newsPreviewTitle').textContent = data.title || 'Bài viết chưa đặt tiêu đề';
+      drawNews(data, document.getElementById('newsPreviewMedia'), document.getElementById('newsPreviewBody'));
+      modal.showModal();
+    });
+    bindWorkflow('saveNewsDraft', function () {
+      var key = newsDraftKey();
+      if (!key) { showAlert(formAlert, 'error', 'Cần đăng nhập để lưu nháp.'); return; }
+      var data = captureNews();
+      if (!(data.title || data.content || data.image || data.videoLink)) {
+        showAlert(formAlert, 'error', 'Nhập nội dung trước khi lưu nháp.'); return;
+      }
+      var old = readDraft();
+      if (old && !sameDraft(old, data.id) && !window.confirm('Thay bản nháp cũ trên trình duyệt này?')) return;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        refreshDraftControls();
+        showAlert(formAlert, 'success', 'Đã lưu nháp trên trình duyệt này. Bài chưa đăng.');
+      } catch (_) { showAlert(formAlert, 'error', 'Trình duyệt không lưu được bản nháp. Nội dung vẫn còn trong ô soạn.'); }
+    });
+    bindWorkflow('restoreNewsDraft', function () {
+      var data = readDraft();
+      if (!data) return;
+      if ((titleEl.value || getQuillHTML() || imageEl.value || (videoEl && videoEl.value)) && !window.confirm('Thay nội dung trong ô soạn bằng bản nháp?')) return;
+      typeEl.value = 'news';
+      postIdEl.value = data.id || '';
+      titleEl.value = data.title || '';
+      imageEl.value = data.image || '';
+      if (videoEl) videoEl.value = data.videoLink || '';
+      setQuillHTML(data.content || '');
+      if (formTitle) formTitle.textContent = data.id ? 'Chỉnh sửa bài từ bản nháp' : 'Soạn bài từ bản nháp';
+      if (submitBtn) submitBtn.textContent = data.id ? 'Cập nhật bài' : 'Đăng bài';
+      if (cancelEdit) cancelEdit.classList.remove('hidden');
+      updateFieldsVisibility();
+      titleEl.focus();
+    });
+    bindWorkflow('removeNewsDraft', function () {
+      if (!readDraft() || !window.confirm('Xóa bản nháp đã lưu trên trình duyệt này?')) return;
+      try { localStorage.removeItem(newsDraftKey()); refreshDraftControls(); } catch (_) {}
+    });
 
     if (typeEl) typeEl.addEventListener('change', updateFieldsVisibility);
     updateFieldsVisibility();
@@ -1038,6 +1227,7 @@
         return;
       }
 
+      if (submitBtn && submitBtn.disabled) return;
       var id = (postIdEl.value || '').trim();
       var type = typeEl.value;
       var title = (titleEl.value || '').trim();
@@ -1083,7 +1273,11 @@
 
       } else {
         // Tin tức
-        var htmlContent = getQuillHTML();       // <-- Lấy HTML từ Quill
+        var htmlContent = sanitizeNews(getQuillHTML());
+        if (!stripHTML(htmlContent) && !/<(img|iframe)\b/.test(htmlContent)) {
+          showAlert(formAlert, 'error', 'Vui lòng nhập nội dung bài viết.');
+          return;
+        }
         data.image = (imageEl.value || '').trim();
         data.videoLink = (videoEl ? (videoEl.value || '').trim() : '');
         data.content = htmlContent;
@@ -1105,15 +1299,30 @@
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang lưu...';
       }
 
-      p.then(function () {
-        showAlert(formAlert, 'success', id ? 'Cập nhật bài viết thành công!' : 'Đăng bài thành công!');
+      p.then(function (ref) {
+        var savedId = id || (ref && ref.id);
+        if (type === 'news') {
+          var draft = readDraft();
+          if (draft && sameDraft(draft, id)) { try { localStorage.removeItem(newsDraftKey()); } catch (_) {} }
+        }
         resetForm();
         loadAdminPosts();
+        if (type === 'news' && savedId) {
+          showAlert(formAlert, 'success', 'Đã lưu bài. ');
+          var articleLink = document.createElement('a');
+          articleLink.href = 'bai-viet.html?id=' + encodeURIComponent(savedId);
+          articleLink.target = '_blank';
+          articleLink.rel = 'noopener';
+          articleLink.textContent = 'Mở bài để kiểm tra';
+          formAlert.appendChild(articleLink);
+        } else showAlert(formAlert, 'success', id ? 'Cập nhật bài viết thành công!' : 'Đăng bài thành công!');
       }).catch(function (err) {
         console.error('Lỗi lưu bài:', err);
         var msg = 'Lỗi: ' + (err.message || 'Không thể lưu.');
         if (err && err.code === 'permission-denied') {
-          msg = 'Không có quyền ghi dữ liệu. Vui lòng kiểm tra đăng nhập.';
+          msg = 'Tài khoản đăng nhập chưa được phép đăng bài trên cổng. Liên hệ quản trị viên kiểm tra quyền; nội dung chưa bị xóa.';
+        } else if (err && (err.code === 'unavailable' || err.code === 'deadline-exceeded')) {
+          msg = 'Kết nối chưa ổn định. Kiểm tra danh sách bài sau khi kết nối lại trước khi bấm đăng lần nữa.';
         }
         showAlert(formAlert, 'error', msg);
       }).finally(function () {
@@ -1365,6 +1574,7 @@
     auth.onAuthStateChanged(function (user) {
       if (user) {
         showAdminView(user);
+        refreshDraftControls();
         window.loadAdminPosts();
       } else {
         showLoginView();
@@ -1386,7 +1596,7 @@
      ------------------------------------------------------- */
   function initSheetHistoryPage(opts) {
     var container = document.getElementById(opts.contentId);
-    if (!container || !db) return;
+    if (!container) return;
 
     var loadingEl = document.getElementById(opts.loadingId);
     var emptyEl = document.getElementById(opts.emptyId);
@@ -1412,7 +1622,7 @@
       if (openNewEl) openNewEl.href = url || '#';
     }
 
-    db.collection(POSTS_COLLECTION).where('type', '==', opts.type).get()
+    publicRead(loadingEl, function () { return db.collection(POSTS_COLLECTION).where('type', '==', opts.type).get(); })
       .then(function (snap) {
         snap.forEach(function (doc) {
           var d = doc.data(); d.id = doc.id; posts.push(d);
@@ -1445,8 +1655,7 @@
       })
       .catch(function (err) {
         console.error('Lỗi tải dữ liệu:', err);
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (emptyEl) emptyEl.classList.remove('hidden');
+        showReadIssue(loadingEl);
       });
   }
 
@@ -1477,6 +1686,7 @@
     if (path === 'thongbao.html') {
       initArchiveAnnPage();
     }
+    if (path === 'bai-viet.html') initArticlePage();
     if (path === 'admin.html') {
       initAdminPage();
     }

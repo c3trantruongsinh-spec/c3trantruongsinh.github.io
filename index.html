@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=webtts20261211" />
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -80,7 +80,7 @@
         <a href="index.html" class="flex items-center gap-3 shrink-0 group" aria-label="Trang chủ">
           <img src="images/logo.jpg" alt="Logo Trường THCS-THPT Trần Trường Sinh" class="w-14 h-14 lg:w-16 lg:h-16 object-contain transition-transform group-hover:scale-105" onerror="imgFallback(this)" />
           <div class="hidden sm:block">
-            <h1 class="text-brand-navy font-extrabold text-sm lg:text-base leading-tight tracking-tight">TRƯỜNG THCS-THPT<br class="hidden lg:hidden" />TRẦN TRƯỜNG SINH</h1>
+            <h1 class="text-brand-navy font-extrabold text-sm lg:text-base leading-tight tracking-tight">TRƯỜNG THCS-THPT TRẦN TRƯỜNG SINH</h1>
             <p class="text-brand-gold text-[10px] lg:text-[11px] font-bold tracking-[0.12em] mt-0.5">ĐOÀN KẾT – TRÁCH NHIỆM – SÁNG TẠO</p>
           </div>
         </a>
@@ -88,12 +88,12 @@
         <nav class="hidden lg:block" aria-label="Điều hướng chính">
           <ul class="flex items-center gap-0.5">
             <li><a href="index.html" class="nav-link nav-link-active">Trang chủ</a></li>
-            <li><a href="#" class="nav-link">Giới thiệu</a></li>
+            <li><a href="#school-intro" class="nav-link">Giới thiệu</a></li>
             <li><a href="tintuc.html" class="nav-link">Tin tức</a></li>
             <li><a href="thongbao.html" class="nav-link">Thông báo</a></li>
             <li><a href="thoikhoabieu.html" class="nav-link">Thời khóa biểu</a></li>
             <li><a href="ketquathi.html" class="nav-link">Kết quả thi</a></li>
-            <li><a href="#" class="nav-link">Đoàn thể</a></li>
+            <li><a href="#school-activities" class="nav-link">Đoàn thể</a></li>
             <li><a href="#contact" class="nav-link">Liên hệ</a></li>
           </ul>
         </nav>
@@ -108,12 +108,12 @@
       <nav class="max-w-7xl mx-auto px-4 py-2" aria-label="Điều hướng di động">
         <ul class="flex flex-col">
           <li><a href="index.html" class="mobile-nav-link mobile-nav-link-active">Trang chủ</a></li>
-          <li><a href="#" class="mobile-nav-link">Giới thiệu</a></li>
+          <li><a href="#school-intro" class="mobile-nav-link">Giới thiệu</a></li>
           <li><a href="tintuc.html" class="mobile-nav-link">Tin tức</a></li>
           <li><a href="thongbao.html" class="mobile-nav-link">Thông báo</a></li>
           <li><a href="thoikhoabieu.html" class="mobile-nav-link">Thời khóa biểu</a></li>
           <li><a href="ketquathi.html" class="mobile-nav-link">Kết quả thi</a></li>
-          <li><a href="#" class="mobile-nav-link">Đoàn thể</a></li>
+          <li><a href="#school-activities" class="mobile-nav-link">Đoàn thể</a></li>
           <li><a href="#contact" class="mobile-nav-link">Liên hệ</a></li>
           <li><a href="admin.html" class="mobile-nav-link">Quản trị</a></li>
           <li><a href="MeetingSystem/index.html" class="mobile-nav-link">Sinh hoạt chuyên môn</a></li>
@@ -129,7 +129,7 @@
           <img src="images/banner-1.jpg" alt="Lễ khai giảng năm học mới" onerror="imgFallback(this)" />
           <div class="slide-overlay"></div>
           <div class="slide-content">
-            <span class="slide-tag"><i class="fa-solid fa-star mr-1"></i> Năm học 2025 – 2026</span>
+            <span class="slide-tag"><i class="fa-solid fa-star mr-1"></i> Năm học 2026 – 2027</span>
             <h2 class="slide-title">Khai giảng năm học mới</h2>
             <p class="slide-desc">Chào đón năm học mới với khí thế mới, quyết tâm mới của thầy và trò nhà trường.</p>
             <a href="tintuc.html" class="btn-primary">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></a>
@@ -167,6 +167,15 @@
   </section>
 
   <main id="main-content" class="max-w-7xl mx-auto px-4 py-10 lg:py-12">
+<section class="portal-quick" aria-labelledby="portal-quick-heading">
+  <h2 id="portal-quick-heading">Phụ huynh và học sinh</h2>
+  <div class="portal-quick-grid">
+    <a href="tintuc.html"><i class="fa-regular fa-newspaper" aria-hidden="true"></i><span>Tin tức nhà trường</span></a>
+    <a href="thongbao.html"><i class="fa-regular fa-bell" aria-hidden="true"></i><span>Thông báo</span></a>
+    <a href="thoikhoabieu.html"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Thời khóa biểu</span></a>
+    <a href="ketquathi.html"><i class="fa-solid fa-award" aria-hidden="true"></i><span>Kết quả thi</span></a>
+  </div>
+</section>
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
 
       <div class="lg:col-span-8">
@@ -240,7 +249,7 @@
             </ul>
           </section>
 
-          <section aria-labelledby="dd-heading" class="widget">
+          <section id="school-activities" aria-labelledby="dd-heading" class="widget">
             <h3 id="dd-heading" class="widget-title"><i class="fa-solid fa-flag text-brand-gold"></i> Đoàn – Đội / Phong trào</h3>
             <ul class="quick-list">
               <li><a href="#"><i class="fa-solid fa-star"></i>Hoạt động Đoàn TNCS Hồ Chí Minh</a></li>
@@ -313,24 +322,13 @@
 <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
   <div class="flex items-center justify-between mb-4">
     <h3 class="text-lg font-bold text-brand-blue flex items-center gap-2">
-      <i class="fa-solid fa-video text-brand-gold"></i> GIỚI THIỆU NHÀ TRƯỜNG
+      <i class="fa-solid fa-video text-brand-gold"></i> <span id="school-intro">GIỚI THIỆU NHÀ TRƯỜNG</span>
     </h3>
   </div>
   
-  <!-- Khung chứa Video tỷ lệ 16:9 -->
-  <div class="relative w-full overflow-hidden rounded-lg shadow-sm" style="padding-top: 56.25%;">
-    <!-- THAY MÃ VIDEO YOUTUBE VÀO CHỖ "MÃ_VIDEO_CỦA_BẠN" BÊN DƯỚI -->
-    <iframe class="absolute top-0 left-0 w-full h-full" 
-            src="https://www.youtube.com/embed/MÃ_VIDEO_CỦA_BẠN" 
-            title="Video giới thiệu Trường THCS-THPT Trần Trường Sinh" 
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-            allowfullscreen>
-    </iframe>
-  </div>
-  
-  <p class="text-sm text-gray-500 mt-3 text-center italic">
-    <i class="fa-solid fa-circle-info mr-1"></i> Một vòng tham quan Trường THCS-THPT Trần Trường Sinh
+  <img src="images/banner-1.jpg" alt="Hoạt động của học sinh tại trường" loading="lazy" class="w-full rounded-lg">
+<p class="text-sm text-gray-500 mt-3 text-center italic">
+    <i class="fa-solid fa-circle-info mr-1"></i> Trường THCS và THPT Trần Trường Sinh
   </p>
 </div>
         <section class="widget" aria-labelledby="yt-heading">
@@ -344,14 +342,23 @@
         </section>
       </aside>
     </div>
-  </main>
+  <section class="teacher-entry" aria-labelledby="teacher-heading">
+  <div class="teacher-entry-inner">
+    <div><h2 id="teacher-heading">Dành cho giáo viên</h2><p>Liên kết đến hệ thống riêng</p></div>
+    <nav class="teacher-actions" aria-label="Công cụ giáo viên">
+      <a href="van-ban/index.html"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Tra cứu văn bản</a>
+      <a href="MeetingSystem/index.html"><i class="fa-solid fa-users" aria-hidden="true"></i> Sinh hoạt chuyên môn</a>
+    </nav>
+  </div>
+</section>
+</main>
 
   <footer id="contact" class="bg-brand-navy-dark text-white/75">
     <div class="max-w-7xl mx-auto px-4 pt-12 pb-6">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
         <div class="lg:col-span-1">
           <div class="flex items-center gap-3 mb-4">
-            <img src="images/logo.png" alt="Logo" class="w-12 h-12 object-contain bg-white rounded-full p-1" onerror="imgFallback(this)" />
+            <img src="images/logo.jpg" alt="Logo" class="w-12 h-12 object-contain bg-white rounded-full p-1" onerror="imgFallback(this)" />
             <div>
               <p class="text-white font-extrabold text-sm leading-tight">TRƯỜNG THCS-THPT<br />TRẦN TRƯỜNG SINH</p>
               <p class="text-brand-gold text-[10px] font-bold tracking-wider mt-0.5">ĐOÀN KẾT – TRÁCH NHIỆM – SÁNG TẠO</p>
@@ -425,6 +432,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=webtts20261211"></script>
 </body>
 </html>
