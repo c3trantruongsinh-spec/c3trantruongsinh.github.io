@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=webtts20261211" />
+  <link rel="stylesheet" href="style.css?v=webtts-docs-2" />
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -121,6 +121,16 @@
       </nav>
     </div>
   </header>
+
+  <section class="teacher-entry" aria-labelledby="teacher-heading">
+  <div class="teacher-entry-inner">
+    <div><h2 id="teacher-heading">Dành cho giáo viên</h2><p>Tìm văn bản Trường, Sở hoặc vào hệ thống sinh hoạt tổ chuyên môn.</p></div>
+    <nav class="teacher-actions" aria-label="Công cụ giáo viên">
+      <a href="van-ban/"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Tra cứu văn bản</a>
+      <a href="MeetingSystem/index.html"><i class="fa-solid fa-users" aria-hidden="true"></i> Sinh hoạt chuyên môn</a>
+    </nav>
+  </div>
+</section>
 
   <section aria-label="Banner chính" class="bg-brand-navy-dark">
     <div id="heroCarousel" class="hero-carousel relative">
@@ -228,12 +238,13 @@
 
           <ul id="announcementList" class="widget-list"></ul>
 
-          <div class="mt-6 text-center">
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
             <a href="thongbao.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white transition-colors">
               <i class="fa-regular fa-file-lines"></i>
               Xem tất cả văn bản – thông báo
               <i class="fa-solid fa-arrow-right"></i>
             </a>
+            <a href="van-ban/" class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm bg-brand-navy text-white hover:bg-brand-navy-dark transition-colors"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Tra cứu văn bản Trường và Sở</a>
           </div>
         </section>
 
@@ -342,15 +353,6 @@
         </section>
       </aside>
     </div>
-  <section class="teacher-entry" aria-labelledby="teacher-heading">
-  <div class="teacher-entry-inner">
-    <div><h2 id="teacher-heading">Dành cho giáo viên</h2><p>Liên kết đến hệ thống riêng</p></div>
-    <nav class="teacher-actions" aria-label="Công cụ giáo viên">
-      <a href="van-ban/index.html"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Tra cứu văn bản</a>
-      <a href="MeetingSystem/index.html"><i class="fa-solid fa-users" aria-hidden="true"></i> Sinh hoạt chuyên môn</a>
-    </nav>
-  </div>
-</section>
 </main>
 
   <footer id="contact" class="bg-brand-navy-dark text-white/75">

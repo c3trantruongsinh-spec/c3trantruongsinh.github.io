@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%;background:white}th,td{padding:10px 11
 <p class="status" id="status" role="status"></p><button id="load" type="button" hidden>Thử tải lại</button>
 <div class="scroll"><table aria-label="Kết quả tra cứu văn bản"><thead><tr id="heading"></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="foot"><button id="prev" type="button">Trang trước</button><span id="pages"></span><button id="next" type="button">Trang sau</button></div></main>
-<script src="documents.config.js"></script>
+<script src="documents.config.js?v=2"></script>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -118,18 +118,13 @@ function publishedURL(raw){
 let seq=0;
 async function load(){
  const run=++seq;
- if(window.LOCAL_CATALOG){
-  el('notice').hidden=false;
-  el('notice').textContent='Bản thử cục bộ: 11 văn bản Sở tháng 11/2026 và 2 dòng Trường minh họa. Mở tệp gốc vẫn theo quyền Drive.';
-  apply(window.LOCAL_CATALOG);return;
- }
  ready=false;all=[];el('rows').replaceChildren();el('pages').textContent='';
  el('prev').disabled=el('next').disabled=true;el('load').hidden=true;
  el('status').textContent='Đang tải danh mục…';
  try{
   const cfg=window.MEETING_STATIC_CATALOG||{};
   if(cfg.source!=='sheets'||!cfg.publishedCsv){
-   el('status').textContent='Danh mục đang được chuẩn bị. Chưa có văn bản để tra cứu trên trang này.';
+   el('status').textContent='Chưa kết nối danh mục văn bản. Khi văn thư kết nối nguồn, văn bản đã duyệt sẽ hiện tại đây.';
    return;
  }
  const url=publishedURL(cfg.publishedCsv);

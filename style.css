@@ -1286,5 +1286,6 @@ button:focus-visible,
 .portal-quick-grid a{display:flex;align-items:center;gap:.55rem;background:#f2f7fc;color:#123653;padding:.67rem;border-radius:.57rem;min-height:48px;border:1px solid #d1e1f0;font-weight:700;line-height:1.2;font-size:.9rem}
 .portal-quick-grid a:hover,.portal-quick-grid a:focus-visible{background:#e5eff9}
 .portal-quick-grid i{color:#18517c;font-size:1.05rem}
-.teacher-entry{margin-top:2rem;border-radius:.65rem}
+.teacher-entry{border-radius:0}
+.teacher-actions a:focus-visible{outline:3px solid #9c6500;outline-offset:3px}
 @media(max-width:650px){.portal-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
