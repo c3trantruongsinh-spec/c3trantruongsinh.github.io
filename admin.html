@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trang Quản Trị | Trường THCS-THPT Trần Trường Sinh</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="icon" type="image/png" href="images/logo.jpg" />
 
   <script>
     function imgFallback(img) {
@@ -40,14 +40,14 @@
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=webtts20261211" />
   <!-- QuillJS 2.0 – CSS -->
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+<link href="vendor-webtts/quill.snow.css" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <!-- QuillJS 2.0 – JS -->
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script src="vendor-webtts/quill.js"></script>
 </head>
 
 <body class="bg-brand-bg text-brand-text font-sans antialiased">
@@ -76,7 +76,7 @@
     <div class="max-w-7xl mx-auto px-4">
       <div class="flex items-center justify-between py-3 gap-4">
         <a href="index.html" class="flex items-center gap-3 shrink-0 group">
-          <img src="images/logo.png" alt="Logo" class="w-14 h-14 object-contain transition-transform group-hover:scale-105" onerror="imgFallback(this)" />
+          <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 object-contain transition-transform group-hover:scale-105" onerror="imgFallback(this)" />
           <div class="hidden sm:block">
             <h1 class="text-brand-navy font-extrabold text-sm lg:text-base leading-tight tracking-tight">TRƯỜNG THCS-THPT TRẦN TRƯỜNG SINH</h1>
             <p class="text-brand-gold text-[10px] lg:text-[11px] font-bold tracking-[0.12em] mt-0.5">TRANG QUẢN TRỊ NỘI DUNG</p>
@@ -272,6 +272,7 @@
 
                 <!-- Vùng soạn thảo QuillJS -->
                 <div id="postContent" class="quill-editor"></div>
+<textarea id="postContentFallback" hidden class="form-control" rows="8" aria-label="Nội dung bài viết" placeholder="Nhập nội dung bài viết"></textarea>
 
                 <p class="form-hint">
                   <i class="fa-solid fa-circle-info mr-1"></i>
@@ -279,7 +280,14 @@
                 </p>
               </div>
 
-              <div class="flex flex-wrap gap-2 pt-2">
+              <div id="newsWorkflow" class="publish-tools">
+ <button type="button" class="publish-secondary" id="previewNews">Xem trước</button>
+ <button type="button" class="publish-secondary" id="saveNewsDraft">Lưu nháp</button>
+ <button type="button" class="publish-secondary" id="restoreNewsDraft" hidden>Mở bản nháp</button>
+ <button type="button" class="publish-secondary" id="removeNewsDraft" hidden>Xóa bản nháp</button>
+ <small>Bản nháp chỉ lưu trên trình duyệt này, không đưa lên trang chủ.</small>
+</div>
+<div class="flex flex-wrap gap-2 pt-2">
                 <button type="submit" id="submitBtn" class="btn-primary justify-center flex-1 min-w-[140px]">
                   <i class="fa-solid fa-paper-plane mr-1.5"></i> Đăng bài
                 </button>
@@ -288,7 +296,7 @@
                 </button>
               </div>
 
-              <div id="formAlert" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+              <div id="formAlert" role="status" aria-live="polite" class="hidden rounded-lg px-4 py-3 text-sm"></div>
             </form>
           </div>
         </div>
@@ -354,6 +362,10 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <dialog id="newsPreviewDialog" class="news-preview" aria-labelledby="newsPreviewTitle">
+<form method="dialog" class="news-preview-bar"><span>Bản xem trước, chưa đăng</span><button class="publish-secondary">Đóng</button></form>
+<article><h2 id="newsPreviewTitle"></h2><div id="newsPreviewMedia" class="article-media"></div><div id="newsPreviewBody" class="article-prose"></div></article>
+</dialog>
+<script src="script.js?v=webtts20261211"></script>
 </body>
 </html>
