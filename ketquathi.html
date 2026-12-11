@@ -7,84 +7,54 @@
   <meta name="description" content="Kết quả thi Trường THCS-THPT Trần Trường Sinh – Tra cứu kết quả thi mới nhất." />
   <link rel="icon" type="image/png" href="images/logo.jpg" />
 
-  <script>
-    function imgFallback(img) {
-      img.onerror = null;
-      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#EDF2F7"/><text x="400" y="250" font-family="Arial,sans-serif" font-size="32" fill="#1A365D" text-anchor="middle" dominant-baseline="middle">Ảnh minh họa</text></svg>'
-      );
-    }
-  </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              navy: '#1A365D', 'navy-light': '#2C5282', 'navy-dark': '#0F2440',
-              gold: '#D69E2E', 'gold-light': '#ECC94B',
-              bg: '#F7FAFC', text: '#2D3748', muted: '#718096', border: '#E2E8F0'
-            }
-          },
-          fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'Segoe UI', 'sans-serif'] },
-          boxShadow: {
-            card: '0 1px 3px rgba(26,54,93,0.08), 0 1px 2px rgba(26,54,93,0.04)',
-            'card-hover': '0 10px 25px rgba(26,54,93,0.12)'
-          }
-        }
-      }
-    };
-  </script>
-
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=webtts20261211" />
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="academic-history.css?v=1" />
 </head>
 
-<body class="bg-brand-bg text-brand-text font-sans antialiased">
+<body class="academic-page">
 
   <a href="#main-content" class="skip-link">Chuyển đến nội dung chính</a>
 
   <!-- TOPBAR -->
-  <div class="bg-brand-navy-dark text-white/85 text-xs">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="flex flex-wrap items-center justify-between py-2 gap-2">
-        <div class="flex items-center gap-4">
-          <a href="tel:02753876235" class="hover:text-brand-gold transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-phone text-brand-gold"></i><span class="hidden sm:inline">0275 387 6235</span>
+  <div class="academic-top">
+    <div class="academic-wrap">
+      <div class="academic-top-row">
+        <div class="academic-contact">
+          <a href="tel:02753876235" class="academic-contact-link">
+            <i class="fa-solid fa-phone text-brand-gold"></i><span class="academic-phone">0275 387 6235</span>
           </a>
-          <a href="mailto:c3trantruongsinh@vinhlong.edu.vn" class="hover:text-brand-gold transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-envelope text-brand-gold"></i><span class="hidden md:inline">c3trantruongsinh@vinhlong.edu.vn</span>
+          <a href="mailto:c3trantruongsinh@vinhlong.edu.vn" class="academic-contact-link">
+            <i class="fa-solid fa-envelope text-brand-gold"></i><span class="academic-email">c3trantruongsinh@vinhlong.edu.vn</span>
           </a>
         </div>
-        <div class="flex items-center gap-3">
-          <a href="admin.html" class="hover:text-brand-gold transition-colors"><i class="fa-solid fa-user-shield mr-1"></i>Quản trị</a>
-          <a href="thoikhoabieu.html" class="hover:text-brand-gold transition-colors"><i class="fa-regular fa-calendar-days mr-1"></i>Thời khóa biểu</a>
-          <a href="MeetingSystem/index.html" class="hover:text-brand-gold transition-colors hidden sm:inline"><i class="fa-solid fa-video mr-1"></i>Sinh hoạt chuyên môn</a>
+        <div class="academic-shortcuts">
+          <a href="admin.html"><i class="fa-solid fa-user-shield mr-1"></i>Quản trị</a>
+          <a href="thoikhoabieu.html"><i class="fa-regular fa-calendar-days mr-1"></i>Thời khóa biểu</a>
+          <a href="MeetingSystem/index.html" class="academic-meeting"><i class="fa-solid fa-video mr-1"></i>Sinh hoạt chuyên môn</a>
         </div>
       </div>
     </div>
   </div>
 
   <!-- HEADER -->
-  <header id="siteHeader" class="bg-white sticky top-0 z-40 transition-shadow border-b border-brand-border">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="flex items-center justify-between py-3 gap-4">
-        <a href="index.html" class="flex items-center gap-3 shrink-0 group">
-          <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 object-contain transition-transform group-hover:scale-105" onerror="imgFallback(this)" />
-          <div class="hidden sm:block">
-            <h1 class="text-brand-navy font-extrabold text-sm lg:text-base leading-tight tracking-tight">TRƯỜNG THCS-THPT TRẦN TRƯỜNG SINH</h1>
-            <p class="text-brand-gold text-[10px] lg:text-[11px] font-bold tracking-[0.12em] mt-0.5">KẾT QUẢ THI</p>
+  <header id="siteHeader" class="academic-header">
+    <div class="academic-wrap">
+      <div class="academic-header-row">
+        <a href="index.html" class="academic-brand">
+          <img src="images/logo.jpg" alt="Logo" class="academic-logo" width="54" height="54" />
+          <div class="academic-school-name">
+            <h1>TRƯỜNG THCS-THPT TRẦN TRƯỜNG SINH</h1>
+            <p>KẾT QUẢ THI</p>
           </div>
         </a>
 
-        <nav class="hidden lg:block">
-          <ul class="flex items-center gap-0.5">
+        <nav class="academic-desktop-nav" aria-label="Điều hướng chính">
+          <ul>
             <li><a href="index.html" class="nav-link">Trang chủ</a></li>
             <li><a href="thoikhoabieu.html" class="nav-link">Thời khóa biểu</a></li>
             <li><a href="ketquathi.html" class="nav-link nav-link-active">Kết quả thi</a></li>
@@ -92,15 +62,15 @@
           </ul>
         </nav>
 
-        <button id="mobileToggle" type="button" class="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-lg text-brand-navy hover:bg-brand-bg transition-colors" aria-label="Mở menu" aria-expanded="false" aria-controls="mobileMenu">
-          <i class="fa-solid fa-bars text-lg" id="mobileToggleIcon"></i>
+        <button id="mobileToggle" type="button" class="academic-menu-button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span aria-hidden="true">☰</span> Menu
         </button>
       </div>
     </div>
 
-    <div id="mobileMenu" class="lg:hidden hidden border-t border-brand-border bg-white">
-      <nav class="max-w-7xl mx-auto px-4 py-2">
-        <ul class="flex flex-col">
+    <div id="mobileMenu" class="academic-mobile-nav hidden">
+      <nav class="academic-wrap" aria-label="Điều hướng điện thoại">
+        <ul>
           <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
           <li><a href="thoikhoabieu.html" class="mobile-nav-link">Thời khóa biểu</a></li>
           <li><a href="ketquathi.html" class="mobile-nav-link mobile-nav-link-active">Kết quả thi</a></li>
@@ -110,77 +80,31 @@
     </div>
   </header>
 
-  <!-- MAIN -->
-  <main id="main-content" class="max-w-7xl mx-auto px-4 py-8 lg:py-10">
-
-    <div class="mb-6">
-      <nav class="text-xs text-brand-muted mb-3" aria-label="Breadcrumb">
-        <a href="index.html" class="hover:text-brand-navy">Trang chủ</a>
-        <i class="fa-solid fa-angle-right mx-2 text-[10px]"></i>
-        <span class="text-brand-navy font-semibold">Kết quả thi</span>
-      </nav>
-      <span class="section-eyebrow">Tra cứu</span>
-      <h2 class="section-title"><i class="fa-solid fa-award text-brand-gold mr-1"></i> Kết quả thi nhà trường</h2>
-      <p class="text-sm text-brand-muted mt-2">Chọn đợt kết quả thi bên dưới để xem chi tiết. Đợt mới nhất được hiển thị mặc định.</p>
+  <main id="main-content" class="academic-wrap academic" data-academic="exam">
+    <nav class="academic-crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span aria-hidden="true"> / </span><span aria-current="page">Kết quả thi</span></nav>
+    <div class="academic-hero">
+      <span class="academic-icon" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+      <div><p class="academic-eyebrow">Dành cho học sinh và phụ huynh</p><h2>Kết quả thi</h2>
+      <p>Chọn kỳ thi hoặc đợt công bố. Kết quả cá nhân mở trong tệp do nhà trường cấp quyền.</p></div>
     </div>
-
-    <!-- LOADING -->
-    <div id="examLoading" class="text-center py-16 text-brand-muted">
-      <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-navy mb-3"></i>
-      <p class="text-sm">Đang tải kết quả thi...</p>
-    </div>
-
-    <!-- EMPTY -->
-    <div id="examEmpty" class="hidden text-center py-16 text-brand-muted widget">
-      <i class="fa-regular fa-file-lines text-4xl mb-3 text-brand-navy"></i>
-      <p class="text-base font-semibold text-brand-navy mb-1">Chưa có kết quả thi nào</p>
-      <p class="text-sm">Vui lòng quay lại sau hoặc liên hệ nhà trường để biết thêm thông tin.</p>
-    </div>
-
-    <!-- CONTENT -->
-    <div id="examContent" class="hidden">
-      <div class="widget mb-5">
-        <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-          <div class="flex-1 min-w-0">
-            <label for="examSelect" class="form-label">
-              <i class="fa-solid fa-list-ul text-brand-gold mr-1"></i>
-              Chọn đợt kết quả thi
-            </label>
-            <select id="examSelect" class="form-control"></select>
-          </div>
-          <div class="flex gap-2">
-            <a id="examOpenNew" href="#" target="_blank" rel="noopener" class="px-4 py-3 rounded-full font-semibold text-sm border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white transition-colors inline-flex items-center gap-2">
-              <i class="fa-solid fa-up-right-from-square"></i> Mở tab mới
-            </a>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-4 border-t border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div>
-            <span class="text-brand-muted text-xs uppercase tracking-wider">Tiêu đề</span>
-            <p id="examTitle" class="font-semibold text-brand-navy mt-0.5">—</p>
-          </div>
-          <div>
-            <span class="text-brand-muted text-xs uppercase tracking-wider">Ngày đăng</span>
-            <p id="examDate" class="font-semibold text-brand-navy mt-0.5">—</p>
-          </div>
-        </div>
+    <noscript>Vui lòng bật JavaScript để xem lịch sử.</noscript>
+    <div class="academic-panel academic-status" data-state role="status" aria-live="polite">Đang tải danh sách kỳ thi…</div>
+    <section class="academic-panel" data-versions hidden aria-label="Chọn phiên bản">
+      <div class="academic-controls">
+        <label>Tìm kỳ thi<input type="search" data-find placeholder="Ví dụ: HKI, 2026–2027" autocomplete="off"></label>
+        <label>Kỳ thi / Đợt công bố<select data-version></select></label>
       </div>
-
-      <div class="widget">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="widget-title mb-0 border-b-0 pb-0"><i class="fa-solid fa-table-list text-brand-gold"></i> Bảng kết quả thi</h3>
-        </div>
-        <div class="sheet-frame-wrap">
-          <iframe id="examFrame" title="Kết quả thi" class="sheet-frame" loading="lazy" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
-    </div>
-
+      <p class="academic-small" data-matches role="status" aria-live="polite"></p>
+    </section>
+    <section class="academic-panel academic-detail" data-detail hidden aria-label="Chi tiết phiên bản">
+      <div class="academic-heading"><div><p class="academic-small" data-meta></p><h3 data-title></h3></div>
+      <a class="academic-button" data-open target="_blank" rel="noopener noreferrer" hidden>Mở bảng kết quả <span aria-hidden="true">↗</span></a></div>
+      <p data-exam-note class="academic-note">Nếu Google yêu cầu đăng nhập, hãy dùng tài khoản được nhà trường cấp quyền. Không gửi số báo danh hoặc điểm của mình vào ô tìm kỳ thi.</p>
+    </section>
   </main>
 
-  <footer class="bg-brand-navy-dark text-white/70">
-    <div class="max-w-7xl mx-auto px-4 py-6 text-center text-xs">
+  <footer class="academic-footer">
+    <div class="academic-wrap">
       © <span id="year">2025</span> Trường THCS-THPT Trần Trường Sinh · Kết quả thi
     </div>
   </footer>
@@ -188,5 +112,6 @@
   <button id="backToTop" type="button" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
 
   <script src="script.js?v=webtts20261211"></script>
+  <script src="academic-history.js?v=1"></script>
 </body>
 </html>
