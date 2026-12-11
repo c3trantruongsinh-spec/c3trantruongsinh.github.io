@@ -44,6 +44,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="academic-history.css?v=1" />
 </head>
 
 <body class="bg-brand-bg text-brand-text font-sans antialiased">
@@ -110,73 +111,31 @@
     </div>
   </header>
 
-  <!-- MAIN -->
-  <main id="main-content" class="max-w-7xl mx-auto px-4 py-8 lg:py-10">
-
-    <div class="mb-6">
-      <nav class="text-xs text-brand-muted mb-3" aria-label="Breadcrumb">
-        <a href="index.html" class="hover:text-brand-navy">Trang chủ</a>
-        <i class="fa-solid fa-angle-right mx-2 text-[10px]"></i>
-        <span class="text-brand-navy font-semibold">Thời khóa biểu</span>
-      </nav>
-      <span class="section-eyebrow">Tra cứu</span>
-      <h2 class="section-title"><i class="fa-regular fa-calendar-days text-brand-gold mr-1"></i> Thời khóa biểu nhà trường</h2>
-      <p class="text-sm text-brand-muted mt-2">Chọn đợt thời khóa biểu bên dưới để xem chi tiết. Bài mới nhất được hiển thị mặc định.</p>
+  <main id="main-content" class="max-w-7xl mx-auto px-4 py-8 lg:py-10 academic" data-academic="timetable">
+    <nav class="academic-crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span aria-hidden="true"> / </span><span aria-current="page">Thời khóa biểu</span></nav>
+    <div class="academic-hero">
+      <span class="academic-icon" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></span>
+      <div><p class="academic-eyebrow">Dành cho học sinh và phụ huynh</p><h2>Thời khóa biểu</h2>
+      <p>Chọn đợt áp dụng và lớp để xem lịch học theo từng ngày.</p></div>
     </div>
-
-    <!-- LOADING -->
-    <div id="tkbLoading" class="text-center py-16 text-brand-muted">
-      <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-navy mb-3"></i>
-      <p class="text-sm">Đang tải thời khóa biểu...</p>
-    </div>
-
-    <!-- EMPTY -->
-    <div id="tkbEmpty" class="hidden text-center py-16 text-brand-muted widget">
-      <i class="fa-regular fa-calendar-xmark text-4xl mb-3 text-brand-navy"></i>
-      <p class="text-base font-semibold text-brand-navy mb-1">Chưa có thời khóa biểu nào</p>
-      <p class="text-sm">Vui lòng quay lại sau hoặc liên hệ nhà trường để biết thêm thông tin.</p>
-    </div>
-
-    <!-- CONTENT -->
-    <div id="tkbContent" class="hidden">
-      <div class="widget mb-5">
-        <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-          <div class="flex-1 min-w-0">
-            <label for="tkbSelect" class="form-label">
-              <i class="fa-solid fa-list-ul text-brand-gold mr-1"></i>
-              Chọn đợt thời khóa biểu
-            </label>
-            <select id="tkbSelect" class="form-control"></select>
-          </div>
-          <div class="flex gap-2">
-            <a id="tkbOpenNew" href="#" target="_blank" rel="noopener" class="px-4 py-3 rounded-full font-semibold text-sm border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white transition-colors inline-flex items-center gap-2">
-              <i class="fa-solid fa-up-right-from-square"></i> Mở tab mới
-            </a>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-4 border-t border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div>
-            <span class="text-brand-muted text-xs uppercase tracking-wider">Tiêu đề</span>
-            <p id="tkbTitle" class="font-semibold text-brand-navy mt-0.5">—</p>
-          </div>
-          <div>
-            <span class="text-brand-muted text-xs uppercase tracking-wider">Ngày đăng</span>
-            <p id="tkbDate" class="font-semibold text-brand-navy mt-0.5">—</p>
-          </div>
-        </div>
+    <noscript>Vui lòng bật JavaScript để xem lịch sử.</noscript>
+    <div class="academic-panel academic-status" data-state role="status" aria-live="polite">Đang tải danh sách đợt thời khóa biểu…</div>
+    <section class="academic-panel" data-versions hidden aria-label="Chọn phiên bản">
+      <div class="academic-controls">
+        <label>Tìm đợt áp dụng<input type="search" data-find placeholder="Ví dụ: tuần 16, tháng 12" autocomplete="off"></label>
+        <label>Đợt thời khóa biểu<select data-version></select></label>
       </div>
-
-      <div class="widget">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="widget-title mb-0 border-b-0 pb-0"><i class="fa-solid fa-table text-brand-gold"></i> Nội dung thời khóa biểu</h3>
-        </div>
-        <div class="sheet-frame-wrap">
-          <iframe id="tkbFrame" title="Thời khóa biểu" class="sheet-frame" loading="lazy" referrerpolicy="no-referrer"></iframe>
-        </div>
+      <p class="academic-small" data-matches role="status" aria-live="polite"></p>
+    </section>
+    <section class="academic-panel academic-detail" data-detail hidden aria-label="Chi tiết phiên bản">
+      <div class="academic-heading"><div><p class="academic-small" data-meta></p><h3 data-title></h3></div>
+      <a class="academic-button" data-open target="_blank" rel="noopener noreferrer" hidden>Mở bảng gốc <span aria-hidden="true">↗</span></a></div>
+      <div class="academic-controls academic-timetable" data-filters hidden>
+        <label>Lớp<select data-class></select></label><label>Buổi<select data-shift></select></label><label>Thứ<select data-day></select></label>
+        <label>Tìm môn học<input type="search" data-subject placeholder="Ví dụ: Toán" autocomplete="off"></label>
       </div>
-    </div>
-
+      <div data-timetable role="region" aria-label="Lịch học" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer class="bg-brand-navy-dark text-white/70">
@@ -188,5 +147,6 @@
   <button id="backToTop" type="button" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
 
   <script src="script.js?v=webtts20261211"></script>
+  <script src="academic-history.js?v=1"></script>
 </body>
 </html>

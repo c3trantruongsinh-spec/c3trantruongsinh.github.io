@@ -1,0 +1,27 @@
+.academic [hidden]{display:none!important}
+.academic{--navy:#1a365d;--dark:#0f2440;--gold:#ecc94b;--line:#d8e1ed;--muted:#475b73}
+.academic-crumb{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.academic-crumb a{text-decoration:underline}
+.academic-hero{border-radius:1.25rem;background:linear-gradient(125deg,var(--dark),#2c5282);color:#fff;display:flex;align-items:flex-start;gap:1rem;padding:clamp(1.2rem,4vw,2.55rem);margin-bottom:1.15rem}
+.academic-hero h2{font-size:clamp(1.65rem,4vw,2.7rem);font-weight:800;line-height:1.15;margin:.25rem 0 .5rem}
+.academic-hero p{margin:0;color:#e9f1fb;line-height:1.5}.academic-hero .academic-eyebrow{font-weight:700;font-size:.82rem;color:#ffea94}
+.academic-icon{width:2.5rem;height:2.5rem;display:grid;place-items:center;flex:none;background:#ffffff20;border-radius:.75rem;color:var(--gold)}
+.academic-panel{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.45rem);margin-bottom:1rem;box-shadow:0 2px 6px #1a365d0d;overflow-wrap:anywhere}
+.academic-status{color:var(--muted)}.academic-status button{margin-left:.5rem}
+.academic-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.8rem}
+.academic-controls.academic-timetable{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1rem}
+.academic-controls label{display:grid;gap:.3rem;color:var(--navy);font-size:.88rem;font-weight:700;min-width:0}
+.academic-controls :is(input,select){min-width:0;width:100%;min-height:44px;border:1px solid #9eb0c8;border-radius:.55rem;padding:.55rem .65rem;background:#fff;color:var(--dark);font:inherit;font-weight:500}
+.academic :is(a,button,input,select):focus-visible{outline:3px solid #1f65a6;outline-offset:2px}
+.academic-small{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.academic-heading{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.academic-heading h3{font-weight:800;color:var(--navy);font-size:1.25rem;line-height:1.35;margin:.25rem 0}
+.academic-heading p{margin:0}
+.academic-button{min-height:44px;display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .85rem;background:var(--navy);color:#fff;border-radius:.6rem;font-weight:700;text-decoration:none;cursor:pointer}
+.academic-button:hover{background:var(--dark)}
+.academic-note{margin-top:.85rem;padding:.75rem;border-radius:.55rem;color:var(--muted);background:#eff5fc;line-height:1.55}
+.academic-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.75rem;margin-top:.85rem}
+.academic-day{border:1px solid var(--line);border-radius:.65rem;overflow:hidden;align-self:start}
+.academic-day h4{padding:.5rem .75rem;background:#edf4fc;color:var(--navy);font-weight:800}
+.academic-lesson{display:grid;grid-template-columns:6.2rem 1fr;gap:.5rem;padding:.55rem .75rem;border-top:1px solid var(--line)}
+.academic-lesson span:first-child{font-size:.84rem;color:var(--muted)}
+@media(max-width:620px){.academic-controls{grid-template-columns:1fr}.academic-controls.academic-timetable{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-hero{gap:.65rem}}
