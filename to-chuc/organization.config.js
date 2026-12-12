@@ -1,1 +1,1 @@
-window.schoolOrganization = Object.freeze({ publishedCsv: '' });
+window.schoolOrganization = Object.freeze({ publishedCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-LlY6bsXcUKQxiR7LvBLO6bBYsng0mDyah-evcAzz0R4QV9xD31mQTHxZTkRwc9J_6EiKS2afkls5/pub?gid=1308015600&single=true&output=csv" });
