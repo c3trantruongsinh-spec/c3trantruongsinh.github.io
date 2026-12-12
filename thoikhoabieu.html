@@ -95,13 +95,15 @@
         <label>Đợt thời khóa biểu<select data-version></select></label>
       </div>
       <p class="academic-small" data-matches role="status" aria-live="polite"></p>
+      <p class="academic-note" data-unapplied hidden>Chưa có đợt đang áp dụng. Chọn một đợt để xem trước.</p>
     </section>
     <section class="academic-panel academic-detail" data-detail hidden aria-label="Chi tiết phiên bản">
       <div class="academic-heading"><div><p class="academic-small" data-meta></p><h3 data-title></h3></div>
       <a class="academic-button" data-open target="_blank" rel="noopener noreferrer" hidden>Mở bảng gốc <span aria-hidden="true">↗</span></a></div>
+      <p class="academic-note" data-version-note hidden></p>
       <div class="academic-controls academic-timetable" data-filters hidden>
         <label>Lớp<select data-class></select></label><label>Buổi<select data-shift></select></label><label>Thứ<select data-day></select></label>
-        <label>Tìm môn học<input type="search" data-subject placeholder="Ví dụ: Toán" autocomplete="off"></label>
+        <label>Tìm môn hoặc giáo viên<input type="search" data-subject placeholder="Ví dụ: Toán, tên giáo viên" autocomplete="off"></label>
       </div>
       <div data-timetable role="region" aria-label="Lịch học" aria-live="polite"></div>
     </section>
@@ -116,6 +118,8 @@
   <button id="backToTop" type="button" class="back-to-top" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
 
   <script src="script.js?v=webtts20261211"></script>
-  <script src="academic-history.js?v=1"></script>
+  <script src="school-sync.config.js?v=1"></script>
+  <script src="school-sync.js?v=1"></script>
+  <script src="academic-history.js?v=2"></script>
 </body>
 </html>

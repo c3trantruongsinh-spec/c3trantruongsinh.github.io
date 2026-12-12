@@ -178,6 +178,16 @@
         <p class="text-sm text-brand-muted mt-2">Đăng bài viết mới, thời khóa biểu và kết quả thi lên cổng thông tin nhà trường.</p>
       </div>
 
+      <section class="widget mb-6" aria-labelledby="sheetSyncHeading">
+        <h3 id="sheetSyncHeading" class="widget-title">Nguồn Google Sheets bổ sung</h3>
+        <p class="form-hint">Phần này chỉ kiểm tra nguồn. Bài đăng trực tiếp vẫn quản lý ở danh sách bên dưới; bài trùng mã ưu tiên bản đăng trực tiếp.</p>
+        <button type="button" id="refreshSheetSources" class="publish-secondary">Kiểm tra nguồn Sheets</button>
+        <ul id="sheetSourceSummary" class="space-y-2 mt-3" aria-live="polite"></ul>
+        <details class="mt-3"><summary>Cách vận hành</summary>
+          <p class="form-hint">Sửa dữ liệu đồng bộ trong Google Sheets. URL CSV của hai tab mục lục đặt tại <code>school-sync.config.js</code>. Khi chưa cấu hình hoặc khi nguồn lỗi, bài đăng trực tiếp vẫn hoạt động.</p>
+        </details>
+      </section>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
 
         <div class="lg:col-span-5">
@@ -200,6 +210,16 @@
               <div>
                 <label for="postTitle" class="form-label">Tiêu đề <span class="text-red-500">*</span></label>
                 <input type="text" id="postTitle" class="form-control" placeholder="VD: Thông báo tuyển sinh năm học 2025 – 2026" required />
+              </div>
+
+              <div id="fieldSyncCode">
+                <label for="postSyncCode" class="form-label">Mã đối chiếu với Sheets (không bắt buộc)</label>
+                <input type="text" id="postSyncCode" class="form-control" maxlength="80" autocomplete="off" placeholder="Ví dụ: TKB-2026-T16 hoặc TIN-2026-001" />
+                <p class="form-hint">Nhập đúng Mã bài hoặc Mã đợt trong Sheets để ưu tiên bài đăng trực tiếp. Chỉ dùng chữ không dấu, số, dấu gạch ngang hoặc gạch dưới.</p>
+              </div>
+              <div id="fieldEffectiveDate" hidden>
+                <label for="postEffectiveDate" class="form-label">Ngày hiệu lực của thời khóa biểu (không bắt buộc)</label>
+                <input type="date" id="postEffectiveDate" class="form-control" />
               </div>
 
               <div id="fieldImage">
@@ -366,6 +386,9 @@
 <form method="dialog" class="news-preview-bar"><span>Bản xem trước, chưa đăng</span><button class="publish-secondary">Đóng</button></form>
 <article><h2 id="newsPreviewTitle"></h2><div id="newsPreviewMedia" class="article-media"></div><div id="newsPreviewBody" class="article-prose"></div></article>
 </dialog>
-<script src="script.js?v=webtts20261211"></script>
+<script src="school-sync.config.js?v=dual-1"></script>
+<script src="school-sync.js?v=dual-1"></script>
+<script src="school-sync-admin.js?v=dual-1"></script>
+<script src="script.js?v=dual-1"></script>
 </body>
 </html>
