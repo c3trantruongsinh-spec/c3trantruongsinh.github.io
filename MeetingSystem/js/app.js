@@ -16,6 +16,14 @@ async function initApp() {
     const user = await initAuth();
     if (!user) return;
     
+    const quickLinks = document.getElementById('teacherQuickLinks');
+    if (quickLinks) quickLinks.hidden = false;
+    document.getElementById('quickResourceLibrary')?.addEventListener('click', function(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        document.querySelector('.nav-item[data-page="hoc-lieu"]')?.click();
+    });
+
     // 2. Điều hướng trang mặc định
     navigateTo('dashboard');
     
@@ -193,6 +201,10 @@ document.addEventListener('DOMContentLoaded', function() {
         window._pendingPage = { page: 'meeting-detail', params: { id } };
     }
     
+    if (page === 'hoc-lieu' && !id) {
+        window._pendingPage = { page: 'hoc-lieu', params: {} };
+    }
+
     // Nếu URL có hash #meeting-xxx
     const hashId = getHashParam();
     if (hashId) {

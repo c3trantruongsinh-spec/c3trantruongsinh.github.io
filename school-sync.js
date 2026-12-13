@@ -81,5 +81,5 @@
     cache.set(url,{time:Date.now(),task});
     return task;
   }
-  window.schoolSync=Object.freeze({config,normalize,csvUrl,driveUrl,readCsv});
+  window.schoolSync=Object.freeze({config,normalize,csvUrl,driveUrl,parseCsv,readCsv});
 })();

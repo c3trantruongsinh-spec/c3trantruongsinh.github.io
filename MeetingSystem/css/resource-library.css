@@ -1,0 +1,32 @@
+.teacher-shortcuts[hidden]{display:none}
+.teacher-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem;padding:.55rem clamp(.75rem,2vw,1.5rem);border-bottom:1px solid #dbe6ee;background:#f4f8fb}
+.teacher-shortcuts a{display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:.3rem .65rem;border:1px solid #ccdae5;border-radius:.45rem;background:#fff;color:#144363;font-weight:700;font-size:.85rem;text-decoration:none}
+.teacher-shortcuts a:hover{background:#e2eff8}
+.teacher-shortcuts a:focus-visible,.tts-library :focus-visible{outline:3px solid #0b6eaa;outline-offset:2px}
+.tts-library{display:grid;gap:1rem;min-width:0;color:#1d3448}
+.tts-library header{background:#143b58;color:#fff;border-radius:12px;padding:clamp(1rem,3vw,1.6rem);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+.tts-library h2,.tts-library h3,.tts-library p{margin:0}
+.tts-library header p{margin-top:.3rem;color:#e6f2f9}
+.tts-library .rl-panel{background:#fff;border:1px solid #d7e2ea;border-radius:10px;padding:1rem;min-width:0}
+.tts-library .rl-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:.65rem;align-items:end}
+.tts-library label{display:grid;gap:.25rem;font-weight:650;color:#294759;min-width:0}
+.tts-library input,.tts-library select,.tts-library textarea{width:100%;min-height:41px;font:inherit;font-size:1rem;padding:.45rem .55rem;border:1px solid #b2c5d4;border-radius:6px;color:#143b58;background:#fff}
+.tts-library button,.tts-library summary,.tts-library .rl-open{cursor:pointer}
+.tts-library button,.tts-library .rl-open,.tts-library header a{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;width:max-content;max-width:100%;background:#e7f2fa;border:1px solid #b8cedd;color:#164465;min-height:40px;border-radius:6px;padding:.4rem .75rem;font:inherit;font-weight:700;text-decoration:none}
+.tts-library a:hover,.tts-library button:hover{background:#d7eaf7}
+.tts-library .rl-tools,.tts-library .rl-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.tts-library .rl-tools{justify-content:space-between}
+.tts-library .rl-list{list-style:none;display:grid;gap:.65rem;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.tts-library .rl-card{display:grid;gap:.55rem;align-content:start;overflow-wrap:anywhere}
+.tts-library .rl-meta,.tts-library .rl-help{color:#456176;font-size:.9rem}
+.tts-library .rl-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.7rem 0}
+.tts-library .rl-wide{grid-column:1/-1}
+.tts-library [hidden]{display:none!important}
+@media(max-width:850px){.tts-library .rl-filters{grid-template-columns:1fr 1fr}.tts-library .rl-search{grid-column:1/-1}}
+@media(max-width:480px){.tts-library .rl-form{grid-template-columns:minmax(0,1fr)}.teacher-shortcuts a{min-height:38px}}
+@media print{.teacher-shortcuts{display:none!important}}
+/* Existing top bar and toast must not widen the new view on small screens. */
+#app>.main-content{min-width:0}
+.sidebar-nav{min-height:0;overflow-y:auto}
+@media(max-width:768px){.toast-container{width:auto}}
+@media(max-width:550px){.top-bar .top-bar-actions{display:none}}
