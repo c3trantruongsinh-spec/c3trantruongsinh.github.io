@@ -330,6 +330,7 @@ function navigateTo(page, params = {}) {
         'meeting-detail': 'Chi tiết cuộc họp',
         'tasks': 'Nhiệm vụ',
         'archive': 'Hồ sơ điện tử',
+        'hoc-lieu': 'Kho học liệu',
         'notifications': 'Thông báo',
         'admin': 'Quản lý hệ thống',
         'profile': 'Thông tin cá nhân'
@@ -401,6 +402,14 @@ async function loadPage(page, params = {}) {
                 }
                 break;
                 
+            case 'hoc-lieu':
+                if (typeof renderResourceLibrary === 'function') {
+                    await renderResourceLibrary(container);
+                } else {
+                    container.innerHTML = renderFunctionError('renderResourceLibrary');
+                }
+                break;
+
             case 'archive':
                 if (typeof renderArchive === 'function') {
                     await renderArchive(container);
