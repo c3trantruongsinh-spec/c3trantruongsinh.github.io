@@ -1,0 +1,18 @@
+#accountAdminEntry[hidden],.account-admin [hidden]{display:none!important}
+.account-admin{display:grid;gap:1rem;color:#17334e;min-width:0}
+.account-admin header{background:#123e61;color:#fff;padding:1rem 1.2rem;border-radius:.6rem}
+.account-admin :is(h2,h3,p){margin:.15rem 0;overflow-wrap:anywhere}
+.account-admin form,.account-admin article{border:1px solid #c9dcea;border-radius:.55rem;background:white;padding:.9rem}
+.account-admin form,.account-admin [data-results]{display:grid;gap:.7rem}
+.account-admin [data-search]{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;align-items:end}
+.account-admin label{display:grid;gap:.25rem;min-width:0}
+.account-admin label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.5rem}
+.account-admin :is(button,input,select){font:inherit;color:inherit;border:1px solid #a7c1d4;border-radius:.35rem;padding:.4rem .5rem;min-height:42px;background:#fff}
+.account-admin input[type=checkbox]{min-height:0;margin-top:.28rem}
+.account-admin button{cursor:pointer;font-weight:700;background:#e8f3fb}
+.account-admin button:disabled{opacity:.55;cursor:wait}
+.account-admin .aa-id{font-size:.86rem;color:#355975}
+.account-admin .aa-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.35rem}
+.account-admin dialog{max-width:min(94vw,540px);max-height:88dvh;border:none;border-radius:12px;padding:0;margin:auto;color:#183652}
+.account-admin dialog::backdrop{background:#152d44a8}
+@media(max-width:720px){.account-admin [data-search]{grid-template-columns:1fr 1fr}.account-admin [data-search] label:first-child{grid-column:1/-1}}
