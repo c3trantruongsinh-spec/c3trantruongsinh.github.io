@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="css/booking.css">
     <link rel="stylesheet" href="css/resource-library.css?v=2">
     <link rel="stylesheet" href="account-admin/style.css?v=1">
-    <link rel="stylesheet" href="lop-hoc-so/workspace.css?v=1">
+    <link rel="stylesheet" href="lop-hoc-so/workspace.css?v=2">
     <!-- SweetAlert2 - Thư viện tạo Popup -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Font Awesome -->
@@ -157,12 +157,12 @@
             <section id="digitalClassroom" class="page-container digital-classroom" aria-labelledby="digitalClassroomTitle" hidden>
                 <div class="digital-classroom-intro">
                     <div>
-                        <span class="digital-classroom-badge">DÙNG THỬ</span>
+                        <span class="digital-classroom-badge">HỌC TẬP TRỰC TUYẾN</span>
                         <h2 id="digitalClassroomTitle">Lớp học số</h2>
-                        <p>Thử soạn bài, thảo luận, giao bài kiểm tra và xem kết quả bằng dữ liệu mẫu.</p>
-                        <p>Không nhập dữ liệu thật. Phiên thử được giữ khi chuyển mục, nhưng mất khi tải lại hoặc đóng trang.</p>
+                        <p>Mở cổng lớp để đăng bài, giao bài tập, chấm và nhận xét riêng.</p>
+                        <p>Chỉ dùng nút Mở lớp mẫu để luyện thao tác; dữ liệu mẫu không lưu lên hệ thống.</p>
                     </div>
-                    <button type="button" id="launchDigitalClassroom" class="digital-classroom-launch">Mở lớp mẫu</button>
+                    <div class="digital-classroom-actions"><a href="../lop-hoc-so/" class="digital-classroom-launch">Vào lớp học số</a><button type="button" id="launchDigitalClassroom" class="digital-classroom-launch digital-classroom-secondary">Mở lớp mẫu</button></div>
                 </div>
                 <p id="digitalClassroomStatus" role="status" hidden></p>
                 <div id="digitalClassroomFrame"></div>

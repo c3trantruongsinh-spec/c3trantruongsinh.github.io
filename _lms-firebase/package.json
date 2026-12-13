@@ -1,0 +1,1 @@
+{"private":true,"type":"module","engines":{"node":">=20"},"devDependencies":{"@firebase/rules-unit-testing":"5.0.0","firebase":"12.6.0","firebase-tools":"14.27.0"},"scripts":{"test":"firebase emulators:exec --project demo-webtts-lms --only database,auth 'node --test database.test.mjs'"}}

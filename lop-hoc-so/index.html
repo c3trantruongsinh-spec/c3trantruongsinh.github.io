@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>Lớp học số | THCS và THPT Trần Trường Sinh</title>
+ <link rel="stylesheet" href="style.css?v=1">
+ <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
+ <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
+ <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-database-compat.js"></script>
+ <script defer src="app.js?v=1"></script>
+</head>
+<body>
+ <header><div class="wrap nav"><a href="../">‹ Trang chủ trường</a><button id="logout" hidden>Đăng xuất</button></div></header>
+ <main class="wrap">
+  <section class="intro"><p class="badge">THCS VÀ THPT TRẦN TRƯỜNG SINH</p><h1>Lớp học số</h1><p>Bài giảng, thảo luận, nộp bài và xem nhận xét theo từng lớp.</p></section>
+  <p id="status" role="status" aria-live="polite">Đang kết nối…</p>
+  <section id="login" class="card narrow" hidden>
+   <h2>Đăng nhập Lớp học số</h2>
+   <p>Dùng email và mật khẩu Lớp học số do nhà trường cấp. Lớp chỉ hiện khi nhà trường cấp quyền.</p>
+   <form id="login-form"><label>Email<input name="email" type="email" required autocomplete="username"></label>
+    <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
+    <div class="actions"><button type="submit" class="primary">Đăng nhập</button><button id="reset" type="button">Quên mật khẩu</button></div>
+   </form>
+  </section>
+  <section id="desk" hidden>
+   <div id="identity" class="card"></div>
+   <details id="admin" class="card" hidden><summary>Quản trị lớp và thành viên</summary>
+    <div class="grid admin-grid">
+     <form id="class-form"><h3>Tạo hoặc cập nhật lớp</h3>
+      <label>Mã lớp cố định<input name="cid" placeholder="2026-10A1" pattern="[A-Za-z0-9_-]{1,64}" required></label>
+      <label>Tên lớp<input name="name" maxlength="80" required></label>
+      <label>Năm học<input name="year" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></label>
+      <label class="line"><input type="checkbox" name="active" checked> Mở lớp</label>
+      <button class="primary">Lưu lớp</button>
+     </form>
+     <form id="member-form"><h3>Cấp hoặc thu hồi quyền theo lớp</h3>
+      <label>Mã lớp<input name="cid" pattern="[A-Za-z0-9_-]{1,64}" required></label>
+      <label>UID từ trang Authentication của dự án LMS<input name="uid" pattern="[A-Za-z0-9_-]{1,128}" required></label>
+      <label>Họ tên hiển thị<input name="name" maxlength="100"></label>
+      <label>Thao tác<select name="role"><option value="student">Cấp quyền học sinh</option><option value="teacher">Cấp quyền giáo viên</option><option value="remove">Thu hồi quyền vào lớp</option></select></label>
+      <button class="primary">Cập nhật quyền</button>
+     </form>
+    </div>
+   </details>
+   <div id="class-selector" class="card" hidden><label>Chọn lớp<select id="classes"></select></label></div>
+   <section id="classroom" hidden>
+    <div id="class-heading" class="heading"></div>
+    <details id="teach" class="card" hidden><summary>Đăng bài giảng hoặc giao bài tập</summary>
+     <form id="unit-form">
+      <label>Loại nội dung<select name="kind"><option value="lesson">Bài giảng</option><option value="assignment">Bài tập</option></select></label>
+      <label>Tiêu đề<input name="title" maxlength="140" required></label>
+      <label>Nội dung hoặc yêu cầu làm bài<textarea name="body" maxlength="8000" rows="4" required></textarea></label>
+      <label>Liên kết học liệu Google Drive/Docs (không bắt buộc)<input name="link" type="url" maxlength="420"></label>
+      <label id="deadline" hidden>Hạn nộp (giờ Việt Nam, không bắt buộc)<input name="deadline" type="datetime-local"></label>
+      <p class="small">Nội dung xuất hiện ngay khi đăng. Kiểm tra tên lớp, hạn nộp và quyền mở tệp trước khi đăng.</p>
+      <button class="primary">Đăng vào lớp</button>
+     </form>
+    </details>
+    <div class="grid layout">
+     <section class="card"><h2>Bài giảng và bài tập</h2><label>Tìm theo tiêu đề<input id="find" placeholder="Nhập tên bài"></label><div id="units"></div></section>
+     <section id="content" class="card"><p>Chọn một bài để xem.</p></section>
+    </div>
+   </section>
+  </section>
+  <noscript>Vui lòng bật JavaScript để sử dụng Lớp học số.</noscript>
+ </main>
+ <footer class="wrap">Chỉ thành viên được cấp quyền mới xem được lớp. Không nhập điểm vào phần thảo luận.</footer>
+</body></html>
