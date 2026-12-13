@@ -1,0 +1,67 @@
+{
+  "rules": {
+    "resourceLibraryStaff": {
+      ".read": false,
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "resourceLibraryPosts": {
+      ".read": "auth != null && root.child('resourceLibraryStaff/' + auth.uid).child('active').val() === true",
+      "$id": {
+        ".write": "auth != null && root.child('resourceLibraryStaff/' + auth.uid).child('active').val() === true && !data.exists() && newData.exists() && !newData.child('confirmation').exists()",
+        ".validate": "newData.hasChildren(['authorId','author','teamId','team','title','subject','grade','kind','link','createdAt'])",
+        "authorId": {
+          ".validate": "newData.val() === auth.uid || (data.exists() && newData.val() === data.val())"
+        },
+        "author": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120 && (newData.val() === root.child('resourceLibraryStaff/' + auth.uid).child('name').val() || (data.exists() && newData.val() === data.val()))"
+        },
+        "teamId": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100 && (newData.val() === root.child('resourceLibraryStaff/' + auth.uid).child('teamId').val() || (data.exists() && newData.val() === data.val()))"
+        },
+        "team": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120 && (newData.val() === root.child('resourceLibraryStaff/' + auth.uid).child('team').val() || (data.exists() && newData.val() === data.val()))"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+        },
+        "subject": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+        },
+        "grade": {
+          ".validate": "newData.isString() && newData.val().matches(/^(6|7|8|9|10|11|12|Dùng chung)$/)"
+        },
+        "kind": {
+          ".validate": "newData.isString() && newData.val().matches(/^(Giáo án|Bài giảng|Phiếu học tập|Đề ôn tập|Chuyên đề|Video|Khác)$/)"
+        },
+        "link": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 600 && newData.val().matches(/^https:\\/\\/(drive\\.google\\.com|docs\\.google\\.com|www\\.youtube\\.com)\\/[-a-zA-Z0-9_.\\/?=&%#]+$/)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
+        },
+        "confirmation": {
+          ".write": "auth != null && root.child('resourceLibraryStaff/' + auth.uid).child('active').val() === true && root.child('resourceLibraryStaff/' + auth.uid).child('role').val() === 'truong_to' && data.parent().exists() && data.parent().child('teamId').val() === root.child('resourceLibraryStaff/' + auth.uid).child('teamId').val()",
+          ".validate": "newData.hasChildren(['by','at'])",
+          "by": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

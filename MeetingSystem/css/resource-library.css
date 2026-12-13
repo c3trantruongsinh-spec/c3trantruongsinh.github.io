@@ -30,3 +30,15 @@
 .sidebar-nav{min-height:0;overflow-y:auto}
 @media(max-width:768px){.toast-container{width:auto}}
 @media(max-width:550px){.top-bar .top-bar-actions{display:none}}
+.tts-library .rl-badge{justify-self:start;background:#fff4d9;color:#704a10;border-radius:.35rem;padding:.18rem .5rem;font-size:.86rem;font-weight:700}
+.tts-library .rl-confirmed{background:#e0f5e8;color:#175b3a}
+.tts-library button:disabled{opacity:.55;cursor:wait}
+.tts-library .rl-stats>label{margin:.65rem 0;max-width:15rem}
+.tts-library .rl-stats-grid{display:grid;gap:.85rem;margin:.6rem 0}
+.tts-library .rl-stat-scroll{overflow-x:auto}
+.tts-library .rl-stat-table{border-collapse:collapse;width:100%;font-size:.9rem}
+.tts-library .rl-stat-table caption{text-align:left;padding:.4rem 0;font-weight:700}
+.tts-library .rl-stat-table :is(th,td){border:1px solid #d7e2ea;padding:.35rem .5rem;text-align:left}
+.tts-library .rl-stat-table thead{background:#e7f2fa}
+.tts-library [data-post-status]:empty{display:none}
+.tts-library .rl-form input,.tts-library .rl-form select,.tts-library .rl-form textarea{box-sizing:border-box;min-width:0}
