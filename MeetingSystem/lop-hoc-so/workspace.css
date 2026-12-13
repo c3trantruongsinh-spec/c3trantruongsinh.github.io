@@ -51,3 +51,7 @@
     .top-bar .top-bar-actions { display: flex; margin-left: auto; flex-shrink: 0; }
     .digital-classroom-frame { height: clamp(360px, 71dvh, 660px); }
 }
+
+.digital-classroom-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.digital-classroom-launch { display:inline-flex; align-items:center; text-decoration:none; }
+.digital-classroom-secondary { background:#eaf3fc; color:#184c82; border:1px solid #d3e1ef; }

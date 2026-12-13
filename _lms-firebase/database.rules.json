@@ -1,0 +1,172 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "platformAdmins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "roleByUser": {
+      ".read": "auth != null && root.child('platformAdmins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$cid": {
+          "$other": {
+            ".validate": false
+          },
+          ".write": "auth != null && root.child('platformAdmins').child(auth.uid).val() === true && $uid.matches(/^[A-Za-z0-9_-]{1,128}$/) && $cid.matches(/^[A-Za-z0-9_-]{1,64}$/) && root.child('classInfo').child($cid).exists()",
+          ".validate": "newData.hasChildren([\"role\",\"name\"])",
+          "role": {
+            ".validate": "newData.val() === 'teacher' || newData.val() === 'student'"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          }
+        }
+      }
+    },
+    "classInfo": {
+      ".read": "auth != null && root.child('platformAdmins').child(auth.uid).val() === true",
+      "$cid": {
+        "$other": {
+          ".validate": false
+        },
+        ".read": "(auth != null && root.child('platformAdmins').child(auth.uid).val() === true) || (((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student')))",
+        ".write": "auth != null && root.child('platformAdmins').child(auth.uid).val() === true && $cid.matches(/^[A-Za-z0-9_-]{1,64}$/) && newData.exists()",
+        ".validate": "newData.hasChildren([\"name\",\"year\",\"active\"])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "year": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{4}$/)"
+        },
+        "active": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "units": {
+      "$cid": {
+        ".read": "((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student'))",
+        ".indexOn": [
+          "createdAt"
+        ],
+        "$unit": {
+          "$other": {
+            ".validate": false
+          },
+          ".write": "auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher' && !data.exists() && newData.exists() && $unit.matches(/^[A-Za-z0-9_-]{1,64}$/)",
+          ".validate": "newData.hasChildren([\"title\",\"body\",\"link\",\"kind\",\"by\",\"createdAt\",\"deadline\"]) && (newData.child('kind').val() === 'assignment' || newData.child('deadline').val() === 0)",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 140"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8000"
+          },
+          "link": {
+            ".validate": "newData.isString() && newData.val().length <= 420 && (newData.val() === '' || newData.val().matches(/^https:\\/\\/(drive|docs)\\.google\\.com\\/[A-Za-z0-9_/?&=%.#~+:-]+$/))"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'lesson' || newData.val() === 'assignment'"
+          },
+          "by": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "createdAt": {
+            ".validate": "newData.val() === now"
+          },
+          "deadline": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() < now + 31536000000))"
+          }
+        }
+      }
+    },
+    "discussion": {
+      "$cid": {
+        "$unit": {
+          ".read": "((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student')) && root.child('units').child($cid).child($unit).exists()",
+          ".indexOn": [
+            "at"
+          ],
+          "$post": {
+            "$other": {
+              ".validate": false
+            },
+            ".write": "((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student')) && root.child('units').child($cid).child($unit).exists() && !data.exists() && newData.exists() && $post.matches(/^[A-Za-z0-9_-]{1,64}$/)",
+            ".validate": "newData.hasChildren([\"by\",\"name\",\"text\",\"at\"])",
+            "by": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.val() === root.child('roleByUser').child(auth.uid).child($cid).child('name').val()"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1500"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            }
+          }
+        }
+      }
+    },
+    "submissions": {
+      "$cid": {
+        "$unit": {
+          ".read": "auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher'",
+          "$uid": {
+            "$other": {
+              ".validate": false
+            },
+            ".read": "(auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student') && auth.uid === $uid",
+            ".write": "(auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student') && auth.uid === $uid && (root.child('units').child($cid).child($unit).child('kind').val() === 'assignment') && (root.child('units').child($cid).child($unit).child('deadline').val() === 0 || now <= root.child('units').child($cid).child($unit).child('deadline').val()) && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren([\"name\",\"text\",\"link\",\"at\",\"receipt\"]) && (newData.child('text').val().length > 0 || newData.child('link').val().length > 0)",
+            "name": {
+              ".validate": "newData.val() === root.child('roleByUser').child(auth.uid).child($cid).child('name').val()"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 12000"
+            },
+            "link": {
+              ".validate": "newData.isString() && newData.val().length <= 420 && (newData.val() === '' || newData.val().matches(/^https:\\/\\/(drive|docs)\\.google\\.com\\/[A-Za-z0-9_/?&=%.#~+:-]+$/))"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "receipt": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9A-F]{16}$/)"
+            }
+          }
+        }
+      }
+    },
+    "reviews": {
+      "$cid": {
+        "$unit": {
+          ".read": "auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher'",
+          "$uid": {
+            "$other": {
+              ".validate": false
+            },
+            ".read": "(auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student') && auth.uid === $uid",
+            ".write": "(auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') && root.child('submissions').child($cid).child($unit).child($uid).exists() && newData.exists()",
+            ".validate": "newData.hasChildren([\"score\",\"note\",\"by\",\"at\"])",
+            "score": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1500"
+            },
+            "by": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            }
+          }
+        }
+      }
+    }
+  }
+}
