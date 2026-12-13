@@ -24,6 +24,13 @@ async function initApp() {
         document.querySelector('.nav-item[data-page="hoc-lieu"]')?.click();
     });
 
+    document.getElementById('quickDigitalClassroom')?.addEventListener('click', function(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigateTo('lop-hoc-so');
+    });
+    window.initCompactAccountMenu?.();
+
     // 2. Điều hướng trang mặc định
     navigateTo('dashboard');
     
@@ -201,8 +208,8 @@ document.addEventListener('DOMContentLoaded', function() {
         window._pendingPage = { page: 'meeting-detail', params: { id } };
     }
     
-    if (page === 'hoc-lieu' && !id) {
-        window._pendingPage = { page: 'hoc-lieu', params: {} };
+    if ((page === 'hoc-lieu' || page === 'lop-hoc-so') && !id) {
+        window._pendingPage = { page, params: {} };
     }
 
     // Nếu URL có hash #meeting-xxx

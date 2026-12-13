@@ -1,0 +1,53 @@
+.account-menu { position: relative; flex: 0 0 auto; }
+.account-menu-trigger {
+    list-style: none; display: grid; place-items: center; cursor: pointer;
+    width: 42px; height: 42px; border-radius: 50%; background: #edf4ff;
+    color: #17365e; border: 1px solid #d3e1f3; font-weight: 750;
+}
+.account-menu-trigger::-webkit-details-marker { display: none; }
+.account-menu-trigger:focus-visible, .account-menu-panel button:focus-visible, .account-menu-panel a:focus-visible,
+.digital-classroom-launch:focus-visible { outline: 2px solid #2464ad; outline-offset: 3px; }
+#userAvatar { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
+.account-menu-panel {
+    position: absolute; inset: calc(100% + 9px) 0 auto auto;
+    width: min(16.5rem, calc(100vw - 24px)); padding: 8px;
+    background: #fff; border: 1px solid #dde6f0; border-radius: 13px;
+    box-shadow: 0 10px 32px rgba(21,48,84,.16); color: #1e293b;
+}
+.account-menu-identity { padding: 8px 9px 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 4px; overflow-wrap: anywhere; }
+.account-menu-role { display: block; font-size: .8rem; color: #485b70; margin-top: 3px; }
+.account-menu-panel [hidden] { display: none !important; }
+.account-menu-email { display: block; color: #485b70; font-size: .8rem; }
+.account-menu-panel button, .account-menu-panel a {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    min-height: 42px; padding: 7px 9px; border: 0; border-radius: 8px;
+    background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: .9rem;
+}
+.account-menu-panel button:hover, .account-menu-panel a:hover { background: #edf4ff; }
+.account-menu-panel #logoutBtn { color: #a42b32; }
+.digital-classroom[hidden], #pageContainer[hidden],
+.digital-classroom [hidden] { display: none !important; }
+.digital-classroom-intro {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: #fff; border: 1px solid #dce6f0; border-radius: 14px;
+    padding: clamp(14px, 2.5vw, 23px); margin-bottom: 12px;
+}
+.digital-classroom-intro h2 { color: #183c65; font-size: 1.45rem; margin: 5px 0; }
+.digital-classroom-intro p { margin: 3px 0; color: #44566c; font-size: .9rem; }
+.digital-classroom-badge { border-radius: 999px; background: #fff2d7; color: #783a08; font-size: .7rem; font-weight: 750; padding: 4px 9px; }
+.digital-classroom-launch { border: 0; padding: 11px 16px; min-height: 44px; border-radius: 8px; background: #184c82; color: white; cursor: pointer; font-weight: 700; }
+.digital-classroom-launch:disabled { opacity: .65; cursor: wait; }
+.digital-classroom-frame {
+    display: block; border: 1px solid #dce6f0; border-radius: 13px; width: 100%;
+    height: clamp(450px, 74vh, 880px);
+}
+@media (max-width: 1024px) {
+    .top-bar .current-date { display: none; }
+}
+@media (max-width: 650px) {
+    .top-bar-brand { min-width: 0; flex: 1 1 auto; padding-right: 0; }
+    .top-bar-school { min-width: 0; }
+    .top-bar-page-title { display: none; }
+    .top-bar .top-bar-actions { display: flex; margin-left: auto; flex-shrink: 0; }
+    .digital-classroom-frame { height: clamp(360px, 71dvh, 660px); }
+}
