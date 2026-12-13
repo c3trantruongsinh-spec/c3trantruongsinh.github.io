@@ -7,6 +7,33 @@
   const grades = ['6','7','8','9','10','11','12','Dùng chung'];
   const kinds = ['Giáo án','Bài giảng','Phiếu học tập','Đề ôn tập','Chuyên đề','Video','Khác'];
   const headers = ['Mã học liệu','Tiêu đề','Tổ chuyên môn','Môn học','Khối','Loại','Tác giả','Mô tả','Từ khóa','Liên kết','Ngày cập nhật','Trạng thái'];
+  const postsPath = 'resourceLibraryPosts';
+  const staffPath = 'resourceLibraryStaff';
+  const dayFormatter = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'});
+  function dayOf(timestamp) {
+    const parts = Object.fromEntries(dayFormatter.formatToParts(timestamp).map(p => [p.type,p.value]));
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+  function schoolYear(day) {
+    const y = Number(day.slice(0,4)) - (day.slice(5,10) < '09-01' ? 1 : 0);
+    return y + '–' + (y+1);
+  }
+  function postRows(snapshot) {
+    const result = [];
+    snapshot.forEach(child => {
+      const p = child.val();
+      const timestamp = p?.createdAt;
+      const link = resourceUrl(p?.link);
+      if (!p?.title || !p.authorId || !p.teamId || !link || !Number.isFinite(timestamp) || timestamp < 0 || timestamp > 8640000000000000) return false;
+      const date = dayOf(timestamp);
+      const row = { id:child.key, live:true, authorId:p.authorId, teamId:p.teamId, link, date, year:schoolYear(date), timestamp, confirmed:!!p.confirmation?.by };
+      for (const key of ['title','author','team','subject','grade','kind','description']) row[key] = clean(p[key],key === 'description' ? 400 : 180);
+      row.search = fold([row.title,row.author,row.team,row.subject,row.grade,row.kind,row.description].join(' '));
+      result.push(row);
+      return false;
+    });
+    return result.sort((a,b) => b.timestamp-a.timestamp || a.title.localeCompare(b.title,'vi'));
+  }
   const catalogFile = new URL('hoc-lieu/cong-bo.csv',document.baseURI).href;
   const parseDriveUrl = value => sync?.driveUrl(value) || '';
 
@@ -86,21 +113,46 @@
       container.replaceChildren(node('p','Vui lòng đăng nhập để mở Kho học liệu.'));
       return;
     }
+    const uid = window.currentUser.uid;
     const section = node('section','','tts-library');
     section.setAttribute('aria-label','Kho học liệu');
     section.innerHTML = `
       <header><div><h2>Kho học liệu dùng chung</h2><p>Tìm tài liệu theo tổ, môn, khối và loại học liệu.</p></div>
         <a href="../van-ban/" target="_blank" rel="noopener noreferrer">Tra cứu văn bản ↗</a></header>
+      <details class="rl-panel" data-post-panel hidden>
+        <summary><strong>Đăng học liệu</strong></summary>
+        <p class="rl-help" data-poster></p>
+        <p class="rl-help">Dán liên kết học liệu được phép chia sẻ, không đưa hồ sơ hoặc thông tin học sinh. Học liệu xuất hiện ngay sau khi đăng; tổ trưởng xác nhận sau. Website không thay đổi quyền mở tệp.</p>
+        <form class="rl-form" data-post-form>
+          <label>Tiêu đề<input name="title" required maxlength="180"></label>
+          <label>Môn học<input name="subject" required maxlength="100"></label>
+          <label>Khối<select name="grade" required></select></label>
+          <label>Loại học liệu<select name="kind" required></select></label>
+          <label class="rl-wide">Liên kết Drive hoặc YouTube<input name="link" type="url" required maxlength="600"></label>
+          <label class="rl-wide">Mô tả ngắn (không bắt buộc)<textarea name="description" maxlength="400" rows="2"></textarea></label>
+          <div class="rl-actions rl-wide"><button type="submit">Đăng học liệu</button></div>
+        </form>
+      </details>
+      <p role="status" data-post-status></p>
       <div class="rl-panel rl-filters">
         <label class="rl-search">Tìm học liệu<input type="search" placeholder="Ví dụ: he thuc luong" maxlength="100"></label>
         <label>Tổ chuyên môn<select data-filter="team"></select></label>
         <label>Môn học<select data-filter="subject"></select></label>
         <label>Khối<select data-filter="grade"></select></label>
         <label>Loại học liệu<select data-filter="kind"></select></label>
+        <label data-year-box hidden>Năm học<select data-year></select></label>
+        <label data-confirm-box hidden>Xác nhận<select data-confirm-filter><option value="">Tất cả trạng thái</option><option value="yes">Đã xác nhận</option><option value="no">Chưa xác nhận</option></select></label>
       </div>
       <div class="rl-tools"><p role="status" data-status>Đang tải danh mục…</p><div class="rl-actions"><button type="button" data-reset>Xóa bộ lọc</button><button type="button" data-retry hidden>Thử lại</button></div></div>
       <ul class="rl-list" aria-label="Học liệu"></ul>
-      <details class="rl-panel">
+      <details class="rl-panel rl-stats" data-stats hidden>
+        <summary><strong>Thống kê kho học liệu theo năm học</strong></summary>
+        <label>Năm học báo cáo<select data-stats-year></select></label>
+        <p class="rl-help" data-stats-total></p>
+        <div class="rl-stats-grid" data-stats-tables></div>
+        <p class="rl-help">Tính học liệu đăng trực tiếp, kể cả chưa xác nhận. Danh mục nhập từ bảng tính không tính vào báo cáo vì chưa gắn tài khoản người đăng.</p>
+      </details>
+      <details class="rl-panel" data-propose>
         <summary><strong>Đề xuất học liệu</strong></summary>
         <p class="rl-help" style="margin-top:.5rem">Chỉ gửi học liệu được phép chia sẻ. Không nhập hồ sơ, điểm hoặc thông tin học sinh. Quyền mở tài liệu do Google Drive quyết định.</p>
         <p class="rl-help" data-intake style="margin-top:.5rem"></p>
@@ -123,13 +175,61 @@
     const q = sel => section.querySelector(sel);
     const search = q('input[type="search"]'), status = q('[data-status]'), list = q('.rl-list'), retry = q('[data-retry]');
     const selects = [...section.querySelectorAll('[data-filter]')], labels = ['Tất cả tổ','Tất cả môn','Tất cả khối','Tất cả loại'];
-    let all = [], loaded = false;
+    const liveDb = typeof db !== 'undefined' ? db : null;
+    const postPanel = q('[data-post-panel]'), postStatus = q('[data-post-status]'), postForm = q('[data-post-form]');
+    const year = q('[data-year]'), confirmed = q('[data-confirm-filter]'), stats = q('[data-stats]'), statsYear = q('[data-stats-year]');
+    const todayYear = schoolYear(dayOf(Date.now()));
+    let all = [], posts = [], member = null, loaded = false, loading = false;
+    const statusSuffix = new Map();
+    const staffIsActive = () => member?.active === true;
+    const canPost = () => staffIsActive() && !!member.name && !!member.teamId && !!member.team;
+    const canConfirm = item => item.live && staffIsActive() && member.role === 'truong_to' && member.teamId === item.teamId;
+    const listOpts = (select,label,values,defaultValue) => {
+      const old = select.value;
+      resetOptions(select,label,values);
+      select.value = values.includes(old) || old === '' && defaultValue === '' ? old : defaultValue;
+    };
+    function makeStatsTable(title,rows,withTeam) {
+      const table = node('table','','rl-stat-table'), cap = node('caption',title), head = node('thead'), tr = node('tr'), body = node('tbody');
+      for (const label of [...(withTeam ? ['Giáo viên','Tổ'] : ['Tổ chuyên môn']), 'Tổng','Đã xác nhận','Chưa xác nhận']) {
+        const th = node('th',label); th.scope = 'col'; tr.append(th);
+      }
+      head.append(tr); table.append(cap,head,body);
+      for (const row of rows) {
+        const r = node('tr'); const name = node('th',row.label); name.scope = 'row'; r.append(name);
+        for (const v of [...(withTeam ? [row.team] : []),row.total,row.yes,row.total-row.yes]) r.append(node('td',String(v)));
+        body.append(r);
+      }
+      return table;
+    }
+    function drawStats() {
+      if (stats.hidden) return;
+      const rows = posts.filter(p => p.year === statsYear.value), teams = new Map(), people = new Map();
+      function add(map,key,label,team,item) {
+        if (!map.has(key)) map.set(key,{label,team,total:0,yes:0});
+        const target = map.get(key); target.total++; if (item.confirmed) target.yes++;
+      }
+      for (const item of rows) {
+        add(teams,item.teamId,item.team,'',item);
+        add(people,item.authorId,item.author,item.team,item);
+      }
+      // One teacher is counted once, even when they change teams mid-year.
+      const byName = m => [...m.values()].sort((a,b) => b.total-a.total || a.label.localeCompare(b.label,'vi'));
+      q('[data-stats-total]').textContent = rows.length
+        ? rows.length+' học liệu · '+teams.size+' tổ có đóng góp · '+people.size+' giáo viên có đóng góp'
+        : 'Chưa có học liệu đăng trực tiếp trong năm học này.';
+      const pane = q('[data-stats-tables]'); pane.replaceChildren();
+      if (rows.length) for (const table of [makeStatsTable('Theo tổ chuyên môn',byName(teams),false),makeStatsTable('Theo giáo viên (tổ ở lần đăng gần nhất)',byName(people),true)]) {
+        const wrap = node('div','','rl-stat-scroll'); wrap.tabIndex = 0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label',table.caption.textContent); wrap.append(table); pane.append(wrap);
+      }
+    }
     selects.forEach((s,i) => resetOptions(s,labels[i],[]));
     function draw() {
       if (!loaded) return;
       const words = fold(search.value).split(' ').filter(Boolean);
-      const filtered = all.filter(item => words.every(w => item.search.includes(w)) && selects.every(s => !s.value || item[s.dataset.filter] === s.value));
-      status.textContent = all.length ? filtered.length + ' / ' + all.length + ' học liệu' : 'Chưa có học liệu công bố. Có thể chuẩn bị đề xuất ở bên dưới.';
+      const filtered = all.filter(item => (!year.value || item.year === year.value)
+        && (!confirmed.value || item.live && item.confirmed === (confirmed.value === 'yes')) && words.every(w => item.search.includes(w)) && selects.every(s => !s.value || item[s.dataset.filter] === s.value));
+      status.textContent = all.length ? filtered.length + ' / ' + all.length + ' học liệu' : 'Chưa có học liệu trong kho.';
       list.replaceChildren();
       if (all.length && !filtered.length) list.append(node('li','Không tìm thấy học liệu phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.','rl-panel'));
       for (const item of filtered) {
@@ -140,29 +240,109 @@
         const a = node('a','Mở học liệu ↗','rl-open');
         a.href = item.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
         a.setAttribute('aria-label','Mở học liệu: '+item.title+' (thẻ mới)');
-        li.append(a); list.append(li);
+        const actions = node('div','','rl-actions');
+        actions.append(a);
+        if (item.live) {
+          const badge = node('span',item.confirmed ? 'Đã có xác nhận của tổ trưởng' : 'Chưa xác nhận của tổ',item.confirmed ? 'rl-badge rl-confirmed' : 'rl-badge');
+          li.append(badge);
+          if (canConfirm(item)) {
+            const button = node('button',item.confirmed ? 'Bỏ xác nhận' : 'Xác nhận học liệu');
+            button.type = 'button';
+            button.setAttribute('aria-label',button.textContent+': '+item.title);
+            button.addEventListener('click',async () => {
+              button.disabled = true;
+              const ref = liveDb.ref(postsPath+'/'+item.id+'/confirmation');
+              try {
+                if (item.confirmed) await ref.remove();
+                else await ref.set({by:uid,at:firebase.database.ServerValue.TIMESTAMP});
+                statusSuffix.set(item.id,item.confirmed ? 'Đã bỏ xác nhận.' : 'Đã xác nhận học liệu.');
+                await load();
+              } catch (_) { button.disabled = false; postStatus.textContent = 'Không cập nhật được xác nhận. Kiểm tra quyền của tổ trưởng hoặc thử lại.'; }
+            });
+            actions.append(button);
+          }
+        }
+        li.append(actions);
+        if (statusSuffix.has(item.id)) li.append(node('p',statusSuffix.get(item.id),'rl-help'));
+        list.append(li);
       }
     }
     async function load() {
-      loaded = false; status.textContent = 'Đang tải danh mục…'; retry.hidden = true;
+      if (loading) return;
+      loading = true; status.textContent = 'Đang tải danh mục…'; retry.hidden = true;
+      const csv = readCatalog().then(rows => ({items:normalizeRows(rows||[])}),() => ({error:true}));
+      const live = (async () => {
+        if (!liveDb) return {unavailable:true};
+        try {
+          const snapshot = await liveDb.ref(staffPath+'/'+uid).once('value');
+          const profile = snapshot.val();
+          if (profile?.active !== true) return {inactive:true};
+          const result = await liveDb.ref(postsPath).once('value');
+          return {profile,posts:postRows(result)};
+        } catch (_) { return {unavailable:true}; }
+      })();
       try {
-        const rows = await readCatalog();
-        if (!section.isConnected) return;
-        all = normalizeRows(rows || []);
-        selects.forEach((s,i) => resetOptions(s,labels[i],[...new Set(all.map(x => x[s.dataset.filter]).filter(Boolean))].sort((a,b) => a.localeCompare(b,'vi',{numeric:true}))));
-        loaded = true; draw();
-      } catch (_) {
-        if (!section.isConnected) return;
-        status.textContent = 'Chưa tải được danh mục. Hãy thử lại; Tra cứu văn bản vẫn dùng bình thường.';
-        retry.hidden = false;
-      }
+        const [legacy,data] = await Promise.all([csv,live]);
+        if (!section.isConnected || window.currentUser?.uid !== uid) return;
+        posts = data.posts || []; member = data.profile || null;
+        const sameLink = new Set(posts.map(x=>x.link));
+        all = [...posts,...(legacy.items||[]).filter(x=>!sameLink.has(x.link))];
+        postPanel.hidden = !canPost();
+        q('[data-propose]').hidden = canPost();
+        stats.hidden = q('[data-year-box]').hidden = q('[data-confirm-box]').hidden = !staffIsActive();
+        if (staffIsActive()) {
+          q('[data-poster]').textContent = canPost() ? 'Người đăng: '+member.name+' · '+member.team : '';
+          if (!canPost()) postStatus.textContent = 'Tài khoản chưa có đủ tên và tổ. Liên hệ quản trị để cập nhật.';
+          const years = [...new Set([todayYear,...posts.map(x=>x.year)])].sort().reverse();
+          listOpts(year,'Tất cả năm học',years,'');
+          listOpts(statsYear,'Chọn năm học',years,todayYear);
+        } else {
+          year.value = ''; confirmed.value = '';
+          postStatus.textContent = data.inactive ? 'Tài khoản chưa được cấp quyền đăng trực tiếp trong Kho học liệu.' : 'Chưa kết nối được chức năng đăng trực tiếp. Danh mục cũ vẫn dùng được nếu tải thành công.';
+        }
+        selects.forEach((select,i) => listOpts(select,labels[i],[...new Set(all.map(x=>x[select.dataset.filter]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})),''));
+        loaded = true; draw(); drawStats();
+        if (legacy.error || data.unavailable) {
+          retry.hidden = false;
+          status.textContent += ' · Có nguồn chưa tải được.';
+        }
+      } finally { loading = false; }
     }
 
+    resetOptions(postForm.elements.grade,'Chọn khối',grades);
+    resetOptions(postForm.elements.kind,'Chọn loại học liệu',kinds);
+    year.addEventListener('change',draw);
+    confirmed.addEventListener('change',draw);
+    statsYear.addEventListener('change',drawStats);
+    postForm.addEventListener('submit',async e => {
+      e.preventDefault();
+      if (!canPost() || window.currentUser?.uid !== uid) return;
+      const button = postForm.querySelector('button[type="submit"]');
+      if (button.disabled) return;
+      const data = new FormData(postForm), link = resourceUrl(data.get('link'));
+      const title = clean(data.get('title'),180), subject = clean(data.get('subject'),100);
+      if (!link || !title || !subject) {
+        postStatus.textContent = 'Điền tiêu đề, môn học và liên kết Drive hoặc YouTube hợp lệ.';
+        return;
+      }
+      button.disabled = true;
+      try {
+        const record = {title,subject,link,grade:data.get('grade'),kind:data.get('kind'),authorId:uid,author:member.name,teamId:member.teamId,team:member.team,createdAt:firebase.database.ServerValue.TIMESTAMP};
+        const description = clean(data.get('description'),400);
+        if (description) record.description = description;
+        await liveDb.ref(postsPath).push().set(record);
+        postForm.reset();
+        search.value = ''; selects.forEach(s=>s.value=''); year.value=''; confirmed.value='';
+        postStatus.textContent = 'Đã đăng học liệu. Trạng thái: Chưa xác nhận của tổ.';
+        await load();
+      } catch (_) { postStatus.textContent = 'Chưa đăng được. Kiểm tra kết nối và quyền đăng rồi thử lại.'; }
+      finally { button.disabled = false; }
+    });
     search.addEventListener('input',draw);
     selects.forEach(s => s.addEventListener('change',draw));
-    q('[data-reset]').addEventListener('click',() => { search.value=''; selects.forEach(s=>s.value=''); draw(); search.focus(); });
+    q('[data-reset]').addEventListener('click',() => { search.value=''; selects.forEach(s=>s.value=''); year.value=''; confirmed.value=''; draw(); search.focus(); });
     retry.addEventListener('click',load);
-    const form = q('form'), manual = q('[data-manual]'), draftStatus = q('[data-draft-status]');
+    const form = q('[data-propose] form'), manual = q('[data-manual]'), draftStatus = q('[data-draft-status]');
     resetOptions(form.elements.grade,'Chọn khối',grades);
     resetOptions(form.elements.kind,'Chọn loại học liệu',kinds);
     const intake = formUrl(config.intakeForm);
