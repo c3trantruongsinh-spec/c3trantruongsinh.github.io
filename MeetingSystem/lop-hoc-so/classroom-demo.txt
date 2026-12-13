@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lớp học số · Dữ liệu mẫu</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/; style-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/; font-src https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/; img-src data: blob:; frame-src blob: data:; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if(window.refreshMath)window.refreshMath()"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-light: #60a5fa;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 18px 48px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1260px; margin: 0 auto; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: grid; place-items: center;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: all .15s ease;
+    }
+    .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-demo { background: var(--warn-soft); color: #92400e; border: 1px solid #fde68a; }
+    .badge-live { background: var(--success-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-role { background: var(--primary-soft); color: var(--primary); }
+    .badge-muted { background: #f1f5f9; color: #475569; }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-sidebar { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .pdf-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) {
+      .grid-sidebar, .grid-2, .grid-3, .pdf-split { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="datetime-local"], select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-family: inherit; font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .field { margin-bottom: 12px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+
+    /* Lesson Sections Bar & Subtabs */
+    .section-pills {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 12px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; margin: 14px 0;
+    }
+    .sec-pill {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer;
+    }
+    .sec-pill.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .subtabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      border-bottom: 2px solid var(--border); margin-bottom: 16px; padding-bottom: 8px;
+    }
+    .subtab-btn {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe;
+    }
+
+    .item-btn {
+      width: 100%; text-align: left; padding: 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+      margin-bottom: 8px; transition: all .15s ease;
+    }
+    .item-btn:hover { border-color: #93c5fd; background: var(--surface-2); }
+    .item-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* MeetingSystem-style Discussion Thread */
+    .discussion-thread { display: flex; flex-direction: column; gap: 14px; }
+    .discussion-item {
+      background: #fff; border-radius: 12px; padding: 14px 18px;
+      border: 1px solid var(--border); border-left: 4px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .discussion-item.pinned { border-left-color: #f59e0b; background: #fffbeb; }
+    .discussion-item.reply {
+      margin-left: 34px; margin-top: 10px;
+      border-left-color: var(--primary-light); background: #f8fafc;
+    }
+    @media (max-width: 640px) { .discussion-item.reply { margin-left: 16px; } }
+    .discussion-author { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .discussion-avatar {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft);
+      color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+    }
+    .discussion-time { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .discussion-content { margin-top: 8px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+    .discussion-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .attach-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 8px; background: #f1f5f9; border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: #1e293b;
+    }
+    .attach-chip:hover { background: #e2e8f0; text-decoration: none; }
+    .discussion-actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .discussion-reply-count {
+      margin-top: 10px; font-size: 13px; color: var(--primary); font-weight: 600; cursor: pointer; display: inline-block;
+    }
+    .discussion-form {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-top: 16px;
+    }
+
+    .q-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+      background: var(--surface-2); margin-bottom: 12px;
+    }
+    .opt-label {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 9px; background: #fff;
+      margin-top: 6px; cursor: pointer; font-weight: 500;
+    }
+    .opt-label:hover { border-color: #93c5fd; }
+
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 16px; max-width: 640px; width: 100%;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); max-height: 90vh; overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none; max-width: 420px;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-weight: 700; color: #334155; }
+    .timer-pill {
+      padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 13px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
+    .pdf-frame {
+      width: 100%; height: 600px; border: 1px solid var(--border); border-radius: 12px; background: #e2e8f0;
+    }
+
+    /* RICH TEXT WORD-STYLE EDITOR */
+    .rte-wrap { border: 1px solid var(--border); border-radius: 10px; background: #fff; overflow: hidden; }
+    .rte-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid var(--border); align-items: center; }
+    .rte-btn { border: 1px solid #cbd5e1; background: #fff; color: var(--text); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.2; }
+    .rte-btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
+    .rte-sep { width: 1px; height: 18px; background: #cbd5e1; margin: 0 2px; }
+    .rte-select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px; font-size: 12px; background: #fff; width: auto; }
+    .rte-math-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
+    .rte-math-chip { border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-family: monospace; cursor: pointer; }
+    .rte-math-chip:hover { background: #dbeafe; }
+    .rte-editor { min-height: 160px; max-height: 360px; overflow-y: auto; padding: 12px; font-size: 14px; line-height: 1.65; outline: none; }
+    .rte-editor img { max-width: 100%; border-radius: 8px; margin: 6px 0; border: 1px solid var(--border); }
+    .rte-editor table, .lesson-rich-body table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .rte-editor th, .rte-editor td, .lesson-rich-body th, .lesson-rich-body td { border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 13px; }
+    .rte-editor blockquote, .lesson-rich-body blockquote { border-left: 3px solid var(--primary); margin: 8px 0; padding: 4px 12px; background: #f8fafc; color: #334155; }
+    .rte-preview { min-height: 160px; max-height: 360px; overflow-y: auto; padding: 12px; background: #fffbeb; font-size: 14px; line-height: 1.65; }
+    .lesson-rich-body { font-size: 15px; line-height: 1.72; word-break: break-word; }
+    .lesson-rich-body img { max-width: 100%; max-height: 460px; border-radius: 10px; border: 1px solid var(--border); margin: 8px 0; cursor: zoom-in; display: block; }
+    .lesson-rich-body h2, .lesson-rich-body h3 { margin: 12px 0 6px; color: var(--text); }
+    .att-img-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .att-img-card { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; cursor: zoom-in; max-width: 240px; }
+    .att-img-card img { display: block; max-width: 240px; max-height: 180px; object-fit: cover; }
+    .att-img-cap { font-size: 11px; color: var(--muted); padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .att-pending-thumb { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #bfdbfe; border-radius: 10px; background: #eff6ff; font-size: 12px; }
+    .att-pending-thumb img { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; }
+
+      .demo-prompt {
+      border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+      max-width: min(420px, calc(100vw - 22px)); color: var(--text);
+    }
+    .demo-prompt::backdrop { background: rgba(15, 23, 42, .6); }
+    body { overflow-wrap: anywhere; }
+    .topbar { position: static; }
+    .card { min-width: 0; }
+    @media (max-width: 520px) {
+      .container { padding: 0 10px 18px; }
+      .card { padding: 13px; }
+      .topbar-inner { padding: 8px 10px; }
+      .tab-btn { padding: 7px 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">LMS</div>
+      <div>
+        <div class="brand-title">Lớp mẫu · Toán 10</div>
+        <div class="brand-sub">Bài giảng · Thảo luận · Kiểm tra</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="modeBadge" class="badge badge-demo">Dữ liệu mẫu</span>
+      <div id="userControls" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <span id="userBadge" class="badge badge-role"></span>
+        <button class="btn btn-sm" onclick="logout()">Đổi vai trò mẫu</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LOGIN VIEW -->
+  <section id="loginView" style="max-width: 680px; margin: 36px auto;">
+    <div class="card">
+      <h2 style="margin: 0 0 6px;">Chọn vai trò để dùng thử</h2>
+      <p class="muted" style="margin: 0 0 18px;">
+        Dùng tài khoản mẫu dưới đây. Không nhập tài khoản thật của trường.
+      </p>
+      <p id="loginStatus" class="muted" role="status"></p>
+
+      <div id="demoQuickBox" style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">Tài khoản mẫu (dùng thử nhanh):</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-sm" onclick="quickLogin('gv','1234')">👨‍🏫 Giáo viên mẫu</button>
+          <button class="btn btn-sm" onclick="quickLogin('hs01','1111')">🎓 Học sinh mẫu 01 · 10A1</button>
+          <button class="btn btn-sm" onclick="quickLogin('hs02','2222')">🎓 Học sinh mẫu 02 · 10A1</button>
+          <button class="btn btn-sm" onclick="quickLogin('hs03','3333')">🎓 Học sinh mẫu 03 · 10A2</button>
+          <button class="btn btn-sm" onclick="quickLogin('bgh','9999')">🏫 Ban Giám hiệu mẫu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP VIEW -->
+  <section id="appView" class="hidden">
+    <div class="card" style="margin-top: 18px; padding: 14px 18px;">
+      <div class="row-between">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <span class="muted" style="font-size:12px; display:block;">Lớp đang xem</span>
+            <select id="classSelect" onchange="onClassChange()" style="min-width: 240px; padding: 7px 10px;"></select>
+          </div>
+          <div id="classMeta" class="muted"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" onclick="refreshData()">↻ Làm mới màn hình</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lessons" onclick="switchTab('lessons')">📚 Bài giảng (Nhiều phần)</button>
+      <button class="tab-btn" data-tab="exams" onclick="switchTab('exams')">📝 Kiểm tra định kỳ &amp; Đề PDF</button>
+      <button id="tabBtnGrading" class="tab-btn hidden" data-tab="grading" onclick="switchTab('grading')">✅ Chấm tự luận &amp; Xuất điểm</button>
+      <button class="tab-btn" data-tab="insights" onclick="switchTab('insights')">🎯 Bổ trợ &amp; Đối chiếu</button>
+      <button id="tabBtnUsers" class="tab-btn hidden" data-tab="users" onclick="switchTab('users')">👥 Quản lý Lớp &amp; HS</button>
+    </div>
+
+    <!-- TAB: LESSONS (MULTI-SECTION) -->
+    <div id="tab-lessons">
+      <div class="grid-sidebar">
+        <div>
+          <div class="card">
+            <div class="row-between" style="margin-bottom: 10px;">
+              <strong style="font-size:15px;">Danh sách bài giảng</strong>
+              <button id="btnNewLesson" class="btn btn-primary btn-sm hidden" onclick="toggleForm('newLessonForm')">+ Thêm bài</button>
+            </div>
+            <div id="newLessonForm" class="hidden" style="margin-bottom: 14px; padding: 12px; border: 1px dashed #93c5fd; border-radius: 12px; background: #f8fafc;">
+              <div class="field"><label>Chủ đề / Chương</label><input id="nlTopic" type="text" placeholder="VD: Hàm số bậc hai" /></div>
+              <div class="field"><label>Tiêu đề bài giảng</label><input id="nlTitle" type="text" placeholder="VD: Bài 2. Đỉnh parabol và ứng dụng" /></div>
+              <div class="field"><label>Tên Phần 1</label><input id="nlSecTitle" type="text" value="Phần 1: Lý thuyết trọng tâm" /></div>
+              <div class="field"><label>Nội dung Phần 1 (Soạn thảo như Word + $LaTeX$)</label><div id="nlBodyEditorHost"></div></div>
+              <div class="field"><label>Link Google Drive Phần 1 (tùy chọn)</label><input id="nlDrive" type="text" placeholder="https://drive.google.com/..." /></div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="createLesson()">Lưu bài giảng</button>
+                <button class="btn btn-sm" onclick="toggleForm('newLessonForm')">Hủy</button>
+              </div>
+            </div>
+            <div id="lessonList"></div>
+          </div>
+        </div>
+        <div id="lessonDetail"></div>
+      </div>
+    </div>
+
+    <!-- TAB: STANDALONE EXAMS -->
+    <div id="tab-exams" class="hidden">
+      <div class="grid-sidebar">
+        <div>
+          <div class="card">
+            <div class="row-between" style="margin-bottom: 10px;">
+              <strong style="font-size:15px;">Đề kiểm tra định kỳ</strong>
+              <button id="btnNewExam" class="btn btn-primary btn-sm hidden" onclick="openExamCreatorModal('', '')">+ Tạo đề / PDF</button>
+            </div>
+            <div id="examList"></div>
+          </div>
+        </div>
+        <div id="examDetail"></div>
+      </div>
+    </div>
+
+    <!-- TAB: GRADING -->
+    <div id="tab-grading" class="hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <div>
+            <h3 style="margin:0;">Chấm bài tự luận &amp; Công bố điểm</h3>
+            <p class="muted" style="margin:4px 0 0;">Bao gồm cả Kiểm tra nhanh trong bài giảng và Kiểm tra định kỳ.</p>
+          </div>
+          <button class="btn btn-sm" onclick="exportGradesCsv('')">📥 Xuất bảng điểm toàn lớp (.csv)</button>
+        </div>
+        <div id="gradingList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: INSIGHTS & SUPPORT -->
+    <div id="tab-insights" class="hidden">
+      <div id="insightsContent"></div>
+    </div>
+
+    <!-- TAB: USERS MANAGEMENT -->
+    <div id="tab-users" class="hidden">
+      <div id="usersContent"></div>
+    </div>
+  </section>
+</main>
+
+<!-- GENERIC DYNAMIC MODAL (Edit Comment, Create Exam, Add/Edit Section, Preview PDF) -->
+<div id="dynModal" class="modal-backdrop">
+  <div class="modal" id="dynModalBody"></div>
+</div>
+
+<dialog id="demoPrompt" class="demo-prompt" aria-labelledby="demoPromptText">
+  <p id="demoPromptText"></p>
+  <input id="demoPromptInput" type="text" aria-labelledby="demoPromptText" />
+  <div class="row-between" style="margin-top:12px">
+    <button id="demoPromptNo" type="button" class="btn" autofocus>Hủy</button>
+    <button id="demoPromptYes" type="button" class="btn btn-primary">Xác nhận</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+// This sandbox contains fictional data only; never reads browser storage or uses a backend.
+const scratch = new Map();
+const memory = {
+  getItem: key => scratch.get(key) ?? null,
+  setItem: (key, value) => scratch.set(key, value),
+  removeItem: key => scratch.delete(key)
+};
+const STORAGE_DEMO_KEY = "classroom-demo";
+let state = {
+  user: null,
+  data: null,
+  currentClassId: "",
+  currentTab: "lessons",
+  selectedLessonId: "",
+  selectedSectionId: "",
+  sectionSubTab: "content", // content | discussion | quiz | results
+  selectedExamId: "",
+  replyParentId: "",
+  replyParentName: "",
+  pendingAttachments: {},
+  timerIntervals: {}
+};
+
+function createSeedDemoDb() {
+  const quickQuizSec1 = [
+    { id: "q1", kind: "choice", skill: "COS-CHON", points: 4, text: "Trong tam giác $ABC$, biết hai cạnh $b, c$ và góc $A$ xen giữa. Công thức nào tính đúng cạnh $a$?", opt: ["$a^2 = b^2 + c^2 - 2bc\\cos A$", "$a^2 = b^2 + c^2 + 2bc\\cos A$", "$a = b\\cos C + c\\cos B$", "$a^2 = b^2 - c^2$"], key: "0" },
+    { id: "q2", kind: "tf", skill: "COS-GOC", points: 3, text: "Khi góc $A = 90^\\circ$ thì định lý côsin trở thành định lý Pythagore $a^2 = b^2 + c^2$.", opt: ["Đúng", "Sai"], key: "true" },
+    { id: "q3", kind: "short", skill: "COS-TINH", points: 3, text: "Cho $b = 3, c = 4, A = 90^\\circ$. Tính độ dài cạnh $a$.", key: "5" }
+  ];
+  const quickQuizSec2 = [
+    { id: "q1", kind: "short", skill: "COS-TINH", points: 5, text: "Cho tam giác $ABC$ có $b = 5, c = 8, A = 60^\\circ$. Tính cạnh $a$.", key: "7" },
+    { id: "q2", kind: "essay", skill: "COS-LAPLUAN", points: 5, text: "Trình bày các bước tính góc $A$ khi biết độ dài ba cạnh $a, b, c$ của tam giác." }
+  ];
+  const periodicExam1 = [
+    { id: "q1", kind: "choice", skill: "COS-CHON", points: 2.5, text: "Tìm tập xác định của hàm số $y = \\frac{1}{x - 2}$.", opt: ["$D = \\mathbb{R} \\setminus \\{2\\}$", "$D = \\mathbb{R}$", "$D = (2; +\\infty)$", "$D = \\mathbb{R} \\setminus \\{-2\\}$"], key: "0" },
+    { id: "q2", kind: "tf", skill: "COS-GOC", points: 2.5, text: "Hàm số $y = 2x + 3$ đồng biến trên $\\mathbb{R}$.", opt: ["Đúng", "Sai"], key: "true" },
+    { id: "q3", kind: "short", skill: "COS-TINH", points: 2.5, text: "Cho $f(x) = x^2 - 1,5$. Tính $f(2)$.", key: "2,5" },
+    { id: "q4", kind: "essay", skill: "COS-LAPLUAN", points: 2.5, text: "Tìm tọa độ đỉnh của parabol $(P): y = x^2 - 4x + 3$." }
+  ];
+  return {
+    users: [
+      { user_id: "gv", full_name: "Giáo viên mẫu", role: "teacher", pin: "1234", class_ids: ["10A1", "10A2"] },
+      { user_id: "hs01", full_name: "Học sinh mẫu 01", role: "student", pin: "1111", class_ids: ["10A1"] },
+      { user_id: "hs02", full_name: "Học sinh mẫu 02", role: "student", pin: "2222", class_ids: ["10A1"] },
+      { user_id: "hs03", full_name: "Học sinh mẫu 03", role: "student", pin: "3333", class_ids: ["10A2"] },
+      { user_id: "bgh", full_name: "Ban Giám Hiệu", role: "board", pin: "9999", class_ids: ["10A1", "10A2"] }
+    ],
+    classes: [
+      { class_id: "10A1", class_name: "Toán 10A1 · Lớp mẫu", subject: "Toán 10", school_year: "2026-2027", teacher_id: "gv", student_ids: ["hs01", "hs02"] },
+      { class_id: "10A2", class_name: "Toán 10A2 · Lớp mẫu", subject: "Toán 10", school_year: "2026-2027", teacher_id: "gv", student_ids: ["hs03"] }
+    ],
+    lessons: [
+      {
+        lesson_id: "les_01", class_id: "10A1", topic: "Chương III. Hệ thức lượng trong tam giác",
+        title: "Bài 1. Định lý côsin và ứng dụng",
+        published: true, locked: false, updated_at: "2026-12-13T08:00:00Z",
+        sections: [
+          {
+            section_id: "sec_1",
+            title: "Phần 1: Lý thuyết Định lý côsin",
+            body: "Trong tam giác $ABC$ với $BC=a, CA=b, AB=c$, ta có:\n$$a^2 = b^2 + c^2 - 2bc\\cos A$$\nHệ quả tính góc: $\\cos A = \\frac{b^2 + c^2 - a^2}{2bc}$.\n\nCác em đọc tóm tắt, trao đổi ở mục Thảo luận và làm Kiểm tra nhanh 5 phút trước khi chuyển sang Phần 2.",
+            drive_url: "",
+            resource_type: "pdf"
+          },
+          {
+            section_id: "sec_2",
+            title: "Phần 2: Ví dụ minh họa & Luyện tập",
+            body: "Ví dụ: Cho tam giác $ABC$ có $b = 5, c = 8, A = 60^\\circ$.\nTa tính: $a^2 = 5^2 + 8^2 - 2\\cdot 5\\cdot 8\\cdot\\cos 60^\\circ = 25 + 64 - 40 = 49 \\Rightarrow a = 7$.\n\nLưu ý: Với bài tự luận, các em trình bày rõ công thức trước khi thay số.",
+            drive_url: "",
+            resource_type: "slide"
+          }
+        ]
+      }
+    ],
+    comments: [
+      {
+        comment_id: "cm_01", lesson_id: "les_01", section_id: "sec_1", parent_id: "", class_id: "10A1",
+        user_id: "gv", user_name: "Giáo viên mẫu", role: "teacher",
+        content: "Các em hãy giải thích ngắn gọn vì sao định lý Pythagore là trường hợp đặc biệt của định lý côsin, có thể đính kèm ảnh chụp vở ghi trên Drive.",
+        attachments: [],
+        pinned: true, edited_at: "", created_at: "2026-12-13T08:10:00Z"
+      },
+      {
+        comment_id: "cm_02", lesson_id: "les_01", section_id: "sec_1", parent_id: "cm_01", class_id: "10A1",
+        user_id: "hs01", user_name: "Học sinh mẫu 01", role: "student",
+        content: "Dạ thưa thầy, khi $A = 90^\\circ$ thì $\\cos A = 0$, nên hạng tử $-2bc\\cos A = 0$, công thức còn lại $a^2 = b^2 + c^2$ ạ.",
+        attachments: [], pinned: false, edited_at: "", created_at: "2026-12-13T08:18:00Z"
+      }
+    ],
+    exams: [
+      { exam_id: "ex_sec1", class_id: "10A1", lesson_id: "les_01", section_id: "sec_1", title: "Kiểm tra nhanh Phần 1: Định lý côsin", questions: quickQuizSec1, published: true, close_at: "", compare_exam_id: "", pdf_url: "", duration_minutes: 5 },
+      { exam_id: "ex_sec2", class_id: "10A1", lesson_id: "les_01", section_id: "sec_2", title: "Kiểm tra nhanh Phần 2: Vận dụng tính cạnh & góc", questions: quickQuizSec2, published: true, close_at: "", compare_exam_id: "", pdf_url: "", duration_minutes: 10 },
+      { exam_id: "ex_01", class_id: "10A1", lesson_id: "", section_id: "", title: "Kiểm tra 15 phút: Hàm số (Định kỳ)", questions: periodicExam1, published: true, close_at: "", compare_exam_id: "", pdf_url: "", duration_minutes: 15 }
+    ],
+    submissions: [
+      {
+        sub_id: "sub_sec1_hs01", exam_id: "ex_sec1", class_id: "10A1", user_id: "hs01", user_name: "Học sinh mẫu 01",
+        status: "released",
+        answers: { q1: "0", q2: "true", q3: "5" },
+        marks: { q1: 4, q2: 3, q3: 3 }, auto_score: 10, total_score: 10,
+        teacher_note: "Nắm chắc lý thuyết Phần 1!", receipt_code: "BN-810241",
+        submitted_at: "2026-12-13T08:25:00Z", graded_at: "2026-12-13T08:25:00Z"
+      },
+      {
+        sub_id: "sub_sec2_hs02", exam_id: "ex_sec2", class_id: "10A1", user_id: "hs02", user_name: "Học sinh mẫu 02",
+        status: "waiting_grade",
+        answers: { q1: "7", q2: "Áp dụng hệ quả cos A = (b^2 + c^2 - a^2) / (2bc), sau đó bấm shift cos trên máy tính." },
+        marks: { q1: 5, q2: null }, auto_score: 5, total_score: 5,
+        teacher_note: "", receipt_code: "BN-812904",
+        submitted_at: "2026-12-13T08:40:00Z", graded_at: ""
+      }
+    ],
+    supports: [
+      {
+        task_id: "sp_01", class_id: "10A1", user_id: "hs02", lesson_id: "les_01",
+        skill: "COS-CHON", note: "Ôn lại Phần 1 và làm kiểm tra nhanh Phần 1 trước buổi học tới.",
+        status: "open", created_at: "2026-12-13T09:00:00Z"
+      }
+    ]
+  };
+}
+
+function getDemoDb() {
+  try {
+    const raw = memory.getItem(STORAGE_DEMO_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const seed = createSeedDemoDb();
+  memory.setItem(STORAGE_DEMO_KEY, JSON.stringify(seed));
+  return seed;
+}
+function saveDemoDb(db) { memory.setItem(STORAGE_DEMO_KEY, JSON.stringify(db)); }
+function normalizeAns(s) { return String(s || "").trim().toLocaleLowerCase("vi").replace(/\s+/g, " "); }
+
+async function callApi(action, payload = {}) {
+  const db = getDemoDb();
+  if (action === "ping") return { ok: true, service: "Lớp mẫu ngoại tuyến" };
+  if (action === "login") {
+    const u = db.users.find(x => x.user_id === String(payload.user_id || "").trim());
+    if (!u) throw new Error('Không tìm thấy mã tài khoản "' + payload.user_id + '".');
+    if (u.pin !== String(payload.pin || "").trim()) throw new Error("Mã PIN không đúng.");
+    return { ok: true, user: { user_id: u.user_id, full_name: u.full_name, role: u.role, class_ids: u.class_ids } };
+  }
+  if (action === "bootstrap") {
+    const actor = db.users.find(x => x.user_id === payload.user_id);
+    if (!actor) throw new Error("Tài khoản không tồn tại.");
+    const classes = db.classes.filter(c => actor.role === "board" || actor.class_ids.includes(c.class_id));
+    const classSet = new Set(classes.map(c => c.class_id));
+    const lessons = db.lessons.filter(l => classSet.has(l.class_id) && (actor.role !== "student" || l.published));
+    const comments = db.comments.filter(cm => classSet.has(cm.class_id));
+    const exams = db.exams.filter(ex => classSet.has(ex.class_id) && (actor.role !== "student" || ex.published)).map(ex => {
+      if (actor.role !== "student") return ex;
+      return Object.assign({}, ex, {
+        questions: (ex.questions || []).map(q => ({ id: q.id, text: q.text, skill: q.skill, kind: q.kind, points: q.points, opt: q.opt || [] }))
+      });
+    });
+    const submissions = db.submissions.filter(s => classSet.has(s.class_id) && (actor.role !== "student" || s.user_id === actor.user_id)).map(s => {
+      if (actor.role === "student" && s.status !== "released") {
+        return Object.assign({}, s, { marks: {}, auto_score: null, total_score: null, teacher_note: "" });
+      }
+      return s;
+    });
+    const supports = db.supports.filter(sp => classSet.has(sp.class_id) && (actor.role !== "student" || sp.user_id === actor.user_id));
+    const students = db.users.filter(u => u.role === "student").map(u => ({ user_id: u.user_id, full_name: u.full_name, class_ids: u.class_ids.join(",") }));
+    return { ok: true, user: actor, classes, lessons, comments, exams, submissions, supports, students };
+  }
+  if (action === "createLesson") {
+    const lid = "les_" + Date.now();
+    const sections = (payload.sections && payload.sections.length) ? payload.sections : [{
+      section_id: "sec_1", title: "Phần 1: Nội dung trọng tâm",
+      body: payload.body || "", drive_url: payload.drive_url || "", resource_type: "pdf"
+    }];
+    db.lessons.push({
+      lesson_id: lid, class_id: payload.class_id, topic: payload.topic || "Chuyên đề mới",
+      title: payload.title, sections, published: true, locked: false, updated_at: new Date().toISOString()
+    });
+    saveDemoDb(db);
+    return { ok: true, lesson_id: lid };
+  }
+  if (action === "updateLessonSections") {
+    const l = db.lessons.find(x => x.lesson_id === payload.lesson_id);
+    if (l) { l.sections = payload.sections || []; l.updated_at = new Date().toISOString(); saveDemoDb(db); }
+    return { ok: true };
+  }
+  if (action === "toggleLessonLock") {
+    const l = db.lessons.find(x => x.lesson_id === payload.lesson_id);
+    if (l) { l.locked = !!payload.locked; saveDemoDb(db); }
+    return { ok: true };
+  }
+  if (action === "postComment") {
+    const cid = "cm_" + Date.now();
+    db.comments.push({
+      comment_id: cid, lesson_id: payload.lesson_id, section_id: payload.section_id || "sec_1",
+      parent_id: payload.parent_id || "", class_id: payload.class_id,
+      user_id: payload.user_id, user_name: payload.user_name, role: payload.role,
+      content: payload.content, attachments: payload.attachments || [],
+      pinned: false, edited_at: "", created_at: new Date().toISOString()
+    });
+    saveDemoDb(db);
+    return { ok: true, comment_id: cid };
+  }
+  if (action === "editComment") {
+    const c = db.comments.find(x => x.comment_id === payload.comment_id);
+    if (!c) throw new Error("Không tìm thấy ý kiến cần sửa.");
+    c.content = payload.content;
+    c.attachments = (c.attachments || []).concat(payload.new_attachments || []);
+    c.edited_at = new Date().toISOString();
+    saveDemoDb(db);
+    return { ok: true };
+  }
+  if (action === "toggleCommentPin") {
+    const c = db.comments.find(x => x.comment_id === payload.comment_id);
+    if (c) { c.pinned = !!payload.pinned; saveDemoDb(db); }
+    return { ok: true };
+  }
+  if (action === "createExam") {
+    const eid = "ex_" + Date.now();
+    db.exams.push({
+      exam_id: eid, class_id: payload.class_id,
+      lesson_id: payload.lesson_id || "", section_id: payload.section_id || "",
+      title: payload.title, questions: payload.questions || [], published: true,
+      close_at: payload.close_at || "", compare_exam_id: payload.compare_exam_id || "",
+      pdf_url: payload.pdf_url || "", duration_minutes: Number(payload.duration_minutes || 0)
+    });
+    saveDemoDb(db);
+    return { ok: true, exam_id: eid };
+  }
+  if (action === "submitExam") {
+    const exam = db.exams.find(x => x.exam_id === payload.exam_id);
+    if (!exam) throw new Error("Không tìm thấy đề thi.");
+    if (exam.close_at && Date.now() > new Date(exam.close_at).getTime()) throw new Error("Đã quá hạn nộp bài.");
+    let existing = db.submissions.find(s => s.exam_id === payload.exam_id && s.user_id === payload.user_id);
+    if (existing && existing.status !== "draft") {
+      throw new Error("Bạn đã nộp bài kiểm tra này rồi (Mã biên nhận: " + (existing.receipt_code || existing.sub_id) + ").");
+    }
+    const answers = payload.answers || {};
+    const marks = {};
+    let autoScore = 0;
+    let hasEssay = false;
+    const numRe = /^[-+]?\d+(?:[.,]\d+)?$/;
+    (exam.questions || []).forEach(q => {
+      if (q.kind === "essay") { hasEssay = true; marks[q.id] = null; }
+      else {
+        const a = normalizeAns(answers[q.id]);
+        const k = normalizeAns(q.key);
+        let ok = false;
+        if (a !== "") {
+          if (q.kind === "short" && numRe.test(a) && numRe.test(k)) {
+            ok = Number(a.replace(",", ".")) === Number(k.replace(",", "."));
+          } else { ok = (a === k); }
+        }
+        const pts = ok ? Number(q.points || 0) : 0;
+        marks[q.id] = pts;
+        autoScore += pts;
+      }
+    });
+    autoScore = Math.round(autoScore * 100) / 100;
+    const status = payload.isDraft ? "draft" : (hasEssay ? "waiting_grade" : "released");
+    const nowIso = new Date().toISOString();
+    const receiptCode = payload.isDraft ? "" : ("BN-" + String(Date.now()).slice(-6));
+    if (existing) {
+      Object.assign(existing, { status, answers, marks, auto_score: autoScore, total_score: autoScore, receipt_code: receiptCode, submitted_at: nowIso });
+    } else {
+      db.submissions.push({
+        sub_id: "sub_" + Date.now(), exam_id: payload.exam_id, class_id: payload.class_id,
+        user_id: payload.user_id, user_name: payload.user_name, status, answers, marks,
+        auto_score: autoScore, total_score: autoScore, teacher_note: "", receipt_code: receiptCode,
+        submitted_at: nowIso, graded_at: status === "released" ? nowIso : ""
+      });
+    }
+    saveDemoDb(db);
+    return { ok: true, status, receipt_code: receiptCode, submitted_at: nowIso };
+  }
+  if (action === "gradeSubmission") {
+    const sub = db.submissions.find(s => s.sub_id === payload.sub_id);
+    if (!sub) throw new Error("Không tìm thấy bài nộp.");
+    Object.keys(payload.essay_marks || {}).forEach(qid => { sub.marks[qid] = Number(payload.essay_marks[qid] || 0); });
+    let total = 0;
+    Object.values(sub.marks).forEach(v => { if (v !== null && v !== "") total += Number(v); });
+    sub.total_score = Math.round(total * 100) / 100;
+    sub.teacher_note = payload.teacher_note || "";
+    sub.status = "released";
+    sub.graded_at = new Date().toISOString();
+    saveDemoDb(db);
+    return { ok: true, total_score: sub.total_score };
+  }
+  if (action === "createSupportTask") {
+    const tid = "sp_" + Date.now();
+    db.supports.push({
+      task_id: tid, class_id: payload.class_id, user_id: payload.user_id,
+      lesson_id: payload.lesson_id || "", skill: payload.skill || "",
+      note: payload.note || "", status: "open", created_at: new Date().toISOString()
+    });
+    saveDemoDb(db);
+    return { ok: true, task_id: tid };
+  }
+  if (action === "completeSupportTask") {
+    const sp = db.supports.find(s => s.task_id === payload.task_id);
+    if (sp) { sp.status = "closed"; saveDemoDb(db); }
+    return { ok: true };
+  }
+  if (action === "upsertUser") {
+    const uid = String(payload.user_id || "").trim();
+    if (!uid) throw new Error("Thiếu mã tài khoản.");
+    let u = db.users.find(x => x.user_id === uid);
+    const cids = String(payload.class_ids || payload.class_id || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (u) {
+      if (payload.full_name) u.full_name = payload.full_name;
+      if (payload.pin) u.pin = String(payload.pin);
+      if (cids.length) u.class_ids = Array.from(new Set([...u.class_ids, ...cids]));
+    } else {
+      db.users.push({ user_id: uid, full_name: payload.full_name || uid, role: payload.role || "student", pin: String(payload.pin || "1111"), class_ids: cids });
+    }
+    const cls = db.classes.find(c => c.class_id === (payload.class_id || cids[0]));
+    if (cls && !cls.student_ids.includes(uid)) cls.student_ids.push(uid);
+    saveDemoDb(db);
+    return { ok: true, user_id: uid };
+  }
+  if (action === "bulkImportUsers") {
+    let count = 0;
+    for (const r of (payload.users || [])) {
+      if (r && r.user_id) {
+        await callApi("upsertUser", Object.assign({}, r, { class_id: r.class_id || payload.class_id }));
+        count++;
+      }
+    }
+    return { ok: true, count };
+  }
+  throw new Error("Không hỗ trợ hành động: " + action);
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function fmtTime(iso) {
+  if (!iso) return "";
+  try { return new Date(iso).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); }
+  catch (e) { return iso; }
+}
+function refreshMath() {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+      throwOnError: false
+    });
+  }
+}
+window.refreshMath = refreshMath;
+
+function toDrivePreviewUrl(url) {
+  if (!url) return "";
+  const m = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+  return url;
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openDynModal(html) {
+  document.getElementById("dynModalBody").innerHTML = html;
+  document.getElementById("dynModal").classList.add("open");
+}
+
+function isDirectImageUrl(url) {
+  if (!url) return false;
+  return url.startsWith("data:image/") || url.includes("drive.google.com/thumbnail") || /\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(url);
+}
+function openDrivePreviewModal(url, title) {
+  const isImg = isDirectImageUrl(url);
+  const preview = isImg ? url : toDrivePreviewUrl(url);
+  openDynModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">${isImg ? "🖼️" : "📄"} ${esc(title || "Xem tài liệu")}</h3>
+      <button class="btn btn-sm" onclick="closeModal('dynModal')">✕</button>
+    </div>
+    ${isImg
+      ? `<div style="text-align:center; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border);">
+           <img src="${esc(preview)}" alt="${esc(title || "Hình ảnh")}" style="max-width:100%; max-height:68vh; border-radius:8px;" />
+         </div>`
+      : `<iframe src="${esc(preview)}" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:10px;"></iframe>`}
+    <div style="margin-top:10px; text-align:right;">
+      <a class="btn btn-primary btn-sm" href="${esc(url)}" download="${esc(title || "hinh_anh.jpg")}" target="_blank" rel="noopener noreferrer">${isImg ? "Mở / Tải ảnh ↗" : "Mở trong tab mới ↗"}</a>
+    </div>
+  `);
+}
+
+async function quickLogin(uid, pin) {
+  await performLogin(uid, pin);
+}
+async function performLogin(uid, pin) {
+  const statusEl = document.getElementById("loginStatus");
+  statusEl.textContent = "Đang đăng nhập...";
+  try {
+    const res = await callApi("login", { user_id: uid, pin });
+    state.user = res.user;
+    statusEl.textContent = "";
+    await loadApp();
+  } catch (err) {
+    statusEl.textContent = "❌ " + err.message;
+  }
+}
+
+function clearAllTimers() {
+  Object.values(state.timerIntervals).forEach(clearInterval);
+  state.timerIntervals = {};
+}
+
+function logout() {
+  clearAllTimers();
+  state.user = null;
+  state.data = null;
+  document.getElementById("loginView").classList.remove("hidden");
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("userControls").classList.add("hidden");
+}
+
+async function loadApp() {
+  const boot = await callApi("bootstrap", { user_id: state.user.user_id });
+  state.data = boot;
+  state.user = boot.user;
+
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("userControls").classList.remove("hidden");
+
+  const roleMap = { teacher: "Giáo viên", student: "Học sinh", board: "Ban Giám Hiệu" };
+  document.getElementById("userBadge").textContent = `${state.user.full_name} (${roleMap[state.user.role] || state.user.role})`;
+
+  const isTeacher = state.user.role === "teacher";
+  const isStaff = state.user.role === "teacher" || state.user.role === "board";
+  document.getElementById("btnNewLesson").classList.toggle("hidden", !isTeacher);
+  document.getElementById("btnNewExam").classList.toggle("hidden", !isTeacher);
+  document.getElementById("tabBtnGrading").classList.toggle("hidden", !isStaff);
+  document.getElementById("tabBtnUsers").classList.toggle("hidden", !isStaff);
+
+  const sel = document.getElementById("classSelect");
+  sel.innerHTML = boot.classes.map(c => `<option value="${esc(c.class_id)}">${esc(c.class_name)}</option>`).join("");
+  if (!state.currentClassId || !boot.classes.some(c => c.class_id === state.currentClassId)) {
+    state.currentClassId = boot.classes[0] ? boot.classes[0].class_id : "";
+  }
+  sel.value = state.currentClassId;
+
+  renderAll();
+}
+
+async function refreshData() {
+  if (!state.user) return;
+  try { await loadApp(); showToast("Đã đồng bộ dữ liệu mới nhất"); }
+  catch (err) { showToast("Lỗi đồng bộ: " + err.message); }
+}
+function onClassChange() {
+  state.currentClassId = document.getElementById("classSelect").value;
+  state.selectedLessonId = "";
+  state.selectedSectionId = "";
+  state.selectedExamId = "";
+  renderAll();
+}
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["lessons", "exams", "grading", "insights", "users"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+  });
+  refreshMath();
+}
+function toggleForm(id) { document.getElementById(id).classList.toggle("hidden"); }
+
+function renderAll() {
+  clearAllTimers();
+  const cls = (state.data.classes || []).find(c => c.class_id === state.currentClassId);
+  document.getElementById("classMeta").textContent = cls
+    ? `Môn: ${cls.subject} · Năm học: ${cls.school_year} · Sĩ số: ${(cls.student_ids || []).length} HS`
+    : "";
+  renderLessons();
+  renderExams();
+  renderGrading();
+  renderInsights();
+  renderUsers();
+  refreshMath();
+}
+
+// ============================================================
+// LESSONS (MULTI-SECTION) + MEETINGSYSTEM DISCUSSION + SECTION QUIZ & RESULTS
+// ============================================================
+
+// ============================================================
+// WORD-STYLE RICH TEXT EDITOR (+ LATEX + IMAGE) & IMAGE COMPRESSION
+// ============================================================
+function compressImageToDataUrl(file, maxWidth = 1100, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Không đọc được ảnh"));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error("Lỗi đọc tệp"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function sanitizeRichHtml(raw) {
+  if (!raw) return "";
+  const str = String(raw);
+  // If old plain text (no HTML tags), preserve line breaks nicely
+  if (!/<[a-z][\s\S]*>/i.test(str)) {
+    return esc(str).replace(/\n/g, "<br>");
+  }
+  const tpl = document.createElement("template");
+  tpl.innerHTML = str;
+  tpl.content.querySelectorAll("script, iframe, object, embed, link, style").forEach(el => el.remove());
+  tpl.content.querySelectorAll("*").forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      if (attr.name.toLowerCase().startsWith("on") || (attr.name.toLowerCase() === "href" && attr.value.trim().toLowerCase().startsWith("javascript:"))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+    if (el.tagName === "IMG") {
+      el.setAttribute("onclick", "openDrivePreviewModal(this.src, this.alt || 'Hình bài giảng')");
+    }
+  });
+  return tpl.innerHTML;
+}
+
+function renderWordEditorHtml(key, initialBody, placeholder) {
+  const safeHtml = initialBody
+    ? (/<[a-z][\s\S]*>/i.test(initialBody) ? initialBody : esc(initialBody).replace(/\n/g, "<br>"))
+    : "";
+  return `
+    <div class="rte-wrap" id="rteWrap_${esc(key)}">
+      <div class="rte-toolbar">
+        <select class="rte-select" title="Kiểu đoạn" onchange="rteExec('${esc(key)}','formatBlock',this.value); this.selectedIndex=0;">
+          <option value="">Kiểu chữ...</option>
+          <option value="P">Đoạn văn</option>
+          <option value="H2">Tiêu đề lớn</option>
+          <option value="H3">Tiêu đề nhỏ</option>
+          <option value="BLOCKQUOTE">Trích dẫn / Lưu ý</option>
+        </select>
+        <button type="button" class="rte-btn" title="In đậm" onclick="rteExec('${esc(key)}','bold')"><b>B</b></button>
+        <button type="button" class="rte-btn" title="In nghiêng" onclick="rteExec('${esc(key)}','italic')"><i>I</i></button>
+        <button type="button" class="rte-btn" title="Gạch chân" onclick="rteExec('${esc(key)}','underline')"><u>U</u></button>
+        <button type="button" class="rte-btn" title="Gạch ngang" onclick="rteExec('${esc(key)}','strikeThrough')"><s>S</s></button>
+        <input type="color" title="Màu chữ" value="#1e293b" style="width:26px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;" onchange="rteExec('${esc(key)}','foreColor',this.value)" />
+        <input type="color" title="Màu tô nền" value="#fef08a" style="width:26px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;" onchange="rteExec('${esc(key)}','hiliteColor',this.value)" />
+        <span class="rte-sep"></span>
+        <button type="button" class="rte-btn" title="Căn trái" onclick="rteExec('${esc(key)}','justifyLeft')">⬅</button>
+        <button type="button" class="rte-btn" title="Căn giữa" onclick="rteExec('${esc(key)}','justifyCenter')">↔</button>
+        <button type="button" class="rte-btn" title="Căn phải" onclick="rteExec('${esc(key)}','justifyRight')">➡</button>
+        <button type="button" class="rte-btn" title="Danh sách chấm" onclick="rteExec('${esc(key)}','insertUnorderedList')">• List</button>
+        <button type="button" class="rte-btn" title="Danh sách số" onclick="rteExec('${esc(key)}','insertOrderedList')">1. List</button>
+        <span class="rte-sep"></span>
+        <button type="button" class="rte-btn" title="Chèn bảng" onclick="rteInsertTable('${esc(key)}')">⊞ Bảng</button>
+        <button type="button" class="rte-btn" title="Chèn liên kết" onclick="rteInsertLink('${esc(key)}')">🔗 Link</button>
+        <label class="rte-btn" title="Chèn ảnh trực tiếp" style="margin:0; display:inline-flex; align-items:center;">
+          🖼️ Ảnh
+          <input type="file" accept="image/*" style="display:none;" onchange="rteInsertImageFile('${esc(key)}', this.files); this.value='';" />
+        </label>
+        <button type="button" class="rte-btn" title="Xóa định dạng" onclick="rteExec('${esc(key)}','removeFormat')">🧹</button>
+        <span class="rte-sep"></span>
+        <button type="button" class="rte-btn" title="Bảng ký hiệu LaTeX" onclick="document.getElementById('rteMath_${esc(key)}').classList.toggle('hidden')">∑ LaTeX</button>
+        <button type="button" class="rte-btn" title="Xem thử công thức Toán" onclick="rteTogglePreview('${esc(key)}')">👁️ Xem thử</button>
+      </div>
+      <div class="rte-math-bar hidden" id="rteMath_${esc(key)}">
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','$ $')">$...$</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','$$ $$')">$$...$$</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\frac{a}{b}')">\frac{a}{b}</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\sqrt{x}')">\sqrt{x}</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\vec{u}')">\vec{u}</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\widehat{ABC}')">\widehat{ABC}</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\int_{a}^{b}')">\int</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\sum_{i=1}^{n}')">\sum</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\le')">\le</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\ge')">\ge</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\neq')">\neq</button>
+        <button type="button" class="rte-math-chip" onclick="rteInsertText('${esc(key)}','\\Leftrightarrow')">\Leftrightarrow</button>
+      </div>
+      <div class="rte-editor" id="rteEd_${esc(key)}" contenteditable="true" data-placeholder="${esc(placeholder || "Nhập nội dung bài giảng, dán ảnh Ctrl+V hoặc gõ $LaTeX$...")}" onpaste="rteHandlePaste(event, '${esc(key)}')">${safeHtml}</div>
+      <div class="rte-preview hidden" id="rtePrev_${esc(key)}"></div>
+    </div>`;
+}
+
+function rteExec(key, cmd, val = null) {
+  const ed = document.getElementById("rteEd_" + key);
+  if (!ed) return;
+  ed.focus();
+  document.execCommand(cmd, false, val);
+}
+function rteInsertText(key, text) {
+  const ed = document.getElementById("rteEd_" + key);
+  if (!ed) return;
+  ed.focus();
+  document.execCommand("insertText", false, text);
+}
+function askDemo(message, initial) {
+  const dialog = document.getElementById("demoPrompt");
+  if (dialog.open) return Promise.resolve(null);
+  const input = document.getElementById("demoPromptInput");
+  const withInput = typeof initial === "string";
+  input.hidden = !withInput;
+  input.value = withInput ? initial : "";
+  document.getElementById("demoPromptText").textContent = message;
+  document.getElementById("demoPromptYes").onclick = () => dialog.close("yes");
+  document.getElementById("demoPromptNo").onclick = () => dialog.close("no");
+  return new Promise(resolve => {
+    dialog.returnValue = "";
+    dialog.addEventListener("close", () => {
+      resolve(dialog.returnValue === "yes" ? (withInput ? input.value : true) : null);
+    }, {once:true});
+    dialog.showModal();
+    if (withInput) input.focus();
+  });
+}
+
+async function rteInsertLink(key) {
+  const editor = document.getElementById("rteEd_" + key);
+  const selection = getSelection();
+  const range = selection?.rangeCount && editor?.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
+  const url = await askDemo("Dán đường dẫn (URL):", "https://");
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return showToast("Chỉ dùng liên kết HTTPS.");
+    editor.focus();
+    if (range) { selection.removeAllRanges(); selection.addRange(range); }
+    rteExec(key, "createLink", parsed.href);
+  } catch { showToast("Đường dẫn không hợp lệ."); }
+}
+async function rteInsertTable(key) {
+  const rows = parseInt(await askDemo("Số dòng của bảng:", "3"), 10);
+  if (!(rows > 0)) return;
+  const cols = parseInt(await askDemo("Số cột của bảng:", "3"), 10);
+  if (!(cols > 0)) return;
+  let tbl = "<table><tbody>";
+  for (let r = 0; r < Math.min(rows, 12); r++) {
+    tbl += "<tr>";
+    for (let c = 0; c < Math.min(cols, 8); c++) {
+      tbl += r === 0 ? "<th>Tiêu đề</th>" : "<td>Nội dung</td>";
+    }
+    tbl += "</tr>";
+  }
+  tbl += "</tbody></table><p><br></p>";
+  const ed = document.getElementById("rteEd_" + key);
+  if (!ed) return;
+  ed.focus();
+  document.execCommand("insertHTML", false, tbl);
+}
+async function rteInsertImageFile(key, files) {
+  if (!files || !files.length) return;
+  const ed = document.getElementById("rteEd_" + key);
+  if (!ed) return;
+  for (const file of Array.from(files)) {
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 1100, 0.75);
+      ed.focus();
+      document.execCommand("insertHTML", false, `<img src="${dataUrl}" alt="${esc(file.name)}" /><p><br></p>`);
+    } catch (e) { showToast("Không chèn được ảnh: " + e.message); }
+  }
+}
+async function rteHandlePaste(event, key) {
+  const items = event.clipboardData && event.clipboardData.items;
+  if (!items) return;
+  for (const item of Array.from(items)) {
+    if (item.type && item.type.startsWith("image/")) {
+      event.preventDefault();
+      const file = item.getAsFile();
+      if (file) await rteInsertImageFile(key, [file]);
+      return;
+    }
+  }
+}
+function rteTogglePreview(key) {
+  const ed = document.getElementById("rteEd_" + key);
+  const prev = document.getElementById("rtePrev_" + key);
+  if (!ed || !prev) return;
+  if (prev.classList.contains("hidden")) {
+    prev.innerHTML = sanitizeRichHtml(ed.innerHTML);
+    prev.classList.remove("hidden");
+    ed.classList.add("hidden");
+    refreshMath(prev);
+  } else {
+    prev.classList.add("hidden");
+    ed.classList.remove("hidden");
+  }
+}
+function getWordEditorValue(key) {
+  const ed = document.getElementById("rteEd_" + key);
+  return ed ? ed.innerHTML.trim() : "";
+}
+
+function getLessonSections(lesson) {
+  if (lesson && lesson.sections && lesson.sections.length) return lesson.sections;
+  return [{
+    section_id: "sec_1",
+    title: "Phần 1: Nội dung trọng tâm",
+    body: lesson ? (lesson.body || "") : "",
+    drive_url: lesson ? (lesson.drive_url || "") : "",
+    resource_type: lesson ? (lesson.resource_type || "pdf") : "pdf"
+  }];
+}
+
+function renderLessons() {
+  const lessons = (state.data.lessons || []).filter(l => l.class_id === state.currentClassId);
+  if (!state.selectedLessonId || !lessons.some(l => l.lesson_id === state.selectedLessonId)) {
+    state.selectedLessonId = lessons[0] ? lessons[0].lesson_id : "";
+    state.selectedSectionId = "";
+  }
+  const listEl = document.getElementById("lessonList");
+  if (!lessons.length) {
+    listEl.innerHTML = `<p class="muted">Chưa có bài giảng nào cho lớp này.</p>`;
+    document.getElementById("lessonDetail").innerHTML = `<div class="card"><p class="muted">Chọn hoặc thêm bài giảng mới.</p></div>`;
+    return;
+  }
+  listEl.innerHTML = lessons.map(l => {
+    const secs = getLessonSections(l);
+    return `
+      <button class="item-btn ${l.lesson_id === state.selectedLessonId ? "active" : ""}" onclick="selectLesson('${esc(l.lesson_id)}')">
+        <div style="font-size:11px; color:var(--muted); font-weight:600;">${esc(l.topic)}</div>
+        <div style="font-weight:700; margin:2px 0;">${esc(l.title)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+          <span class="badge badge-role" style="font-size:11px;">${secs.length} phần</span>
+          ${l.locked ? `<span class="badge badge-danger" style="font-size:11px;">🔒 Đã khóa thảo luận</span>` : ""}
+        </div>
+      </button>`;
+  }).join("");
+
+  const cur = lessons.find(l => l.lesson_id === state.selectedLessonId);
+  const sections = getLessonSections(cur);
+  if (!state.selectedSectionId || !sections.some(s => s.section_id === state.selectedSectionId)) {
+    state.selectedSectionId = sections[0].section_id;
+  }
+  const sec = sections.find(s => s.section_id === state.selectedSectionId);
+  const isTeacher = state.user.role === "teacher";
+
+  const secComments = (state.data.comments || []).filter(cm => cm.lesson_id === cur.lesson_id && (cm.section_id || "sec_1") === sec.section_id);
+  const secExam = (state.data.exams || []).find(ex => ex.lesson_id === cur.lesson_id && ex.section_id === sec.section_id);
+
+  let subContentHtml = "";
+  if (state.sectionSubTab === "content") {
+    subContentHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0;">${esc(sec.title)}</h3>
+        ${isTeacher ? `<button class="btn btn-sm" onclick="openSectionModal('${esc(cur.lesson_id)}', '${esc(sec.section_id)}')">✏️ Sửa phần này</button>` : ""}
+      </div>
+      <div class="lesson-rich-body">${sec.body ? sanitizeRichHtml(sec.body) : `<span class="muted">Chưa có nội dung văn bản cho phần này.</span>`}</div>
+      ${sec.drive_url ? `
+        <div style="padding:12px 14px; border-radius:11px; background:var(--primary-soft); border:1px solid #bfdbfe; margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div><strong>📂 Học liệu đính kèm (${esc((sec.resource_type || "Drive").toUpperCase())})</strong></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="openDrivePreviewModal('${esc(sec.drive_url)}', '${esc(sec.title)}')">👁️ Xem trực tiếp</button>
+            <a class="btn btn-primary btn-sm" href="${esc(sec.drive_url)}" target="_blank" rel="noopener noreferrer">Mở Drive ↗</a>
+          </div>
+        </div>` : ""}
+    `;
+  } else if (state.sectionSubTab === "discussion") {
+    subContentHtml = renderMeetingDiscussionHtml(cur, sec, secComments);
+  } else if (state.sectionSubTab === "quiz") {
+    if (secExam) {
+      subContentHtml = `
+        <div class="row-between" style="margin-bottom:10px;">
+          <span class="badge badge-role">⚡ Kiểm tra nhanh gắn với ${esc(sec.title)}</span>
+          ${isTeacher ? `<button class="btn btn-sm" onclick="openExamCreatorModal('${esc(cur.lesson_id)}', '${esc(sec.section_id)}')">+ Tạo đề kiểm tra nhanh mới</button>` : ""}
+        </div>
+        ${renderExamRunnerHtml(secExam, "sec_quiz")}`;
+    } else {
+      subContentHtml = `
+        <div style="text-align:center; padding:28px 16px; border:1px dashed var(--border); border-radius:12px;">
+          <p class="muted" style="margin-top:0;">Phần này chưa có bài kiểm tra nhanh.</p>
+          ${isTeacher ? `<button class="btn btn-primary" onclick="openExamCreatorModal('${esc(cur.lesson_id)}', '${esc(sec.section_id)}')">+ Tạo kiểm tra nhanh (4 dạng / Đề PDF)</button>` : ""}
+        </div>`;
+    }
+  } else if (state.sectionSubTab === "results") {
+    subContentHtml = renderSectionResultsHtml(cur, sec, secExam);
+  }
+
+  document.getElementById("lessonDetail").innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <span class="badge badge-role">${esc(cur.topic)}</span>
+          <h2 style="margin:6px 0 0;">${esc(cur.title)}</h2>
+        </div>
+        ${isTeacher ? `<button class="btn btn-sm" onclick="toggleLessonLock('${esc(cur.lesson_id)}', ${!cur.locked})">${cur.locked ? "🔓 Mở thảo luận" : "🔒 Khóa thảo luận"}</button>` : ""}
+      </div>
+
+      <!-- MULTI-SECTION PILLS -->
+      <div class="section-pills">
+        ${sections.map((s, idx) => `
+          <button class="sec-pill ${s.section_id === sec.section_id ? "active" : ""}" onclick="selectSection('${esc(s.section_id)}')">
+            ${idx + 1}. ${esc(s.title)}
+          </button>`).join("")}
+        ${isTeacher ? `<button class="btn btn-sm" onclick="openSectionModal('${esc(cur.lesson_id)}', '')">+ Thêm phần</button>` : ""}
+      </div>
+
+      <!-- 4 SUBTABS INSIDE EACH SECTION -->
+      <div class="subtabs">
+        <button class="subtab-btn ${state.sectionSubTab === "content" ? "active" : ""}" onclick="switchSectionSubTab('content')">📖 Nội dung bài giảng</button>
+        <button class="subtab-btn ${state.sectionSubTab === "discussion" ? "active" : ""}" onclick="switchSectionSubTab('discussion')">💬 Thảo luận (${secComments.length})</button>
+        <button class="subtab-btn ${state.sectionSubTab === "quiz" ? "active" : ""}" onclick="switchSectionSubTab('quiz')">⚡ Kiểm tra nhanh ${secExam ? "•" : ""}</button>
+        <button class="subtab-btn ${state.sectionSubTab === "results" ? "active" : ""}" onclick="switchSectionSubTab('results')">📊 Kết quả làm bài</button>
+      </div>
+
+      <div>${subContentHtml}</div>
+    </div>`;
+
+  const nlHost = document.getElementById("nlBodyEditorHost");
+  if (nlHost && !nlHost.dataset.init) {
+    nlHost.innerHTML = renderWordEditorHtml("nlBody", "", "Công thức đỉnh $I(-\\frac{b}{2a}; -\\frac{\\Delta}{4a})$ hoặc dán ảnh, kẻ bảng...");
+    nlHost.dataset.init = "1";
+  }
+  if (state.sectionSubTab === "quiz" && secExam) {
+    initExamTimerIfNeeded(secExam, "sec_quiz");
+  }
+}
+
+function selectLesson(id) {
+  state.selectedLessonId = id;
+  state.selectedSectionId = "";
+  state.sectionSubTab = "content";
+  state.replyParentId = "";
+  renderLessons();
+  refreshMath();
+}
+function selectSection(sid) {
+  state.selectedSectionId = sid;
+  state.replyParentId = "";
+  renderLessons();
+  refreshMath();
+}
+function switchSectionSubTab(sub) {
+  state.sectionSubTab = sub;
+  renderLessons();
+  refreshMath();
+}
+
+async function createLesson() {
+  const title = document.getElementById("nlTitle").value.trim();
+  if (!title) return showToast("Vui lòng nhập tiêu đề bài giảng");
+  const sections = [{
+    section_id: "sec_1",
+    title: document.getElementById("nlSecTitle").value.trim() || "Phần 1: Lý thuyết trọng tâm",
+    body: getWordEditorValue("nlBody"),
+    drive_url: document.getElementById("nlDrive").value.trim(),
+    resource_type: "pdf"
+  }];
+  try {
+    await callApi("createLesson", {
+      class_id: state.currentClassId,
+      topic: document.getElementById("nlTopic").value.trim(),
+      title, sections, published: true
+    });
+    toggleForm("newLessonForm");
+    await loadApp();
+    showToast("Đã thêm bài giảng mới");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+function openSectionModal(lessonId, sectionId) {
+  const lesson = (state.data.lessons || []).find(l => l.lesson_id === lessonId);
+  if (!lesson) return;
+  const sections = getLessonSections(lesson);
+  const existing = sectionId ? sections.find(s => s.section_id === sectionId) : null;
+  openDynModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">${existing ? "Sửa nội dung phần bài giảng" : "Thêm phần mới cho bài giảng"}</h3>
+      <button class="btn btn-sm" onclick="closeModal('dynModal')">✕</button>
+    </div>
+    <div class="field"><label>Tên phần</label><input id="msTitle" type="text" value="${esc(existing ? existing.title : `Phần ${sections.length + 1}: `)}" /></div>
+    <div class="field"><label>Nội dung bài giảng (Soạn thảo như Word + $LaTeX$ + Chèn ảnh/bảng)</label>${renderWordEditorHtml("msBody", existing ? existing.body : "", "Soạn bài giảng, kẻ bảng, chèn ảnh hoặc gõ $LaTeX$...")}</div>
+    <div class="field"><label>Link học liệu Google Drive (PDF / Slide / Video)</label><input id="msDrive" type="text" value="${esc(existing ? existing.drive_url : "")}" placeholder="https://drive.google.com/file/d/.../view" /></div>
+    <div class="field">
+      <label>Loại học liệu</label>
+      <select id="msType">
+        <option value="pdf" ${(!existing || existing.resource_type === "pdf") ? "selected" : ""}>Tài liệu PDF</option>
+        <option value="slide" ${existing && existing.resource_type === "slide" ? "selected" : ""}>Slide bài giảng</option>
+        <option value="video" ${existing && existing.resource_type === "video" ? "selected" : ""}>Video hướng dẫn</option>
+        <option value="link" ${existing && existing.resource_type === "link" ? "selected" : ""}>Liên kết khác</option>
+      </select>
+    </div>
+    <div class="row-between">
+      <button class="btn btn-primary" onclick="saveSection('${esc(lessonId)}', '${esc(sectionId)}')">Lưu phần bài giảng</button>
+      ${existing && sections.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="deleteSection('${esc(lessonId)}', '${esc(sectionId)}')">Xóa phần này</button>` : ""}
+    </div>
+  `);
+}
+
+async function saveSection(lessonId, sectionId) {
+  const lesson = (state.data.lessons || []).find(l => l.lesson_id === lessonId);
+  if (!lesson) return;
+  const sections = JSON.parse(JSON.stringify(getLessonSections(lesson)));
+  const title = document.getElementById("msTitle").value.trim();
+  if (!title) return showToast("Vui lòng nhập tên phần");
+  const obj = {
+    section_id: sectionId || ("sec_" + Date.now()),
+    title,
+    body: getWordEditorValue("msBody"),
+    drive_url: document.getElementById("msDrive").value.trim(),
+    resource_type: document.getElementById("msType").value
+  };
+  if (sectionId) {
+    const idx = sections.findIndex(s => s.section_id === sectionId);
+    if (idx !== -1) sections[idx] = obj;
+  } else {
+    sections.push(obj);
+  }
+  try {
+    await callApi("updateLessonSections", { lesson_id: lessonId, sections });
+    state.selectedSectionId = obj.section_id;
+    closeModal("dynModal");
+    await loadApp();
+    showToast("Đã cập nhật cấu trúc bài giảng");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+async function deleteSection(lessonId, sectionId) {
+  if (!await askDemo("Xác nhận xóa phần bài giảng này?")) return;
+  const lesson = (state.data.lessons || []).find(l => l.lesson_id === lessonId);
+  const sections = getLessonSections(lesson).filter(s => s.section_id !== sectionId);
+  try {
+    await callApi("updateLessonSections", { lesson_id: lessonId, sections });
+    state.selectedSectionId = sections[0] ? sections[0].section_id : "";
+    closeModal("dynModal");
+    await loadApp();
+    showToast("Đã xóa phần bài giảng");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+async function toggleLessonLock(lid, locked) {
+  try { await callApi("toggleLessonLock", { lesson_id: lid, locked }); await loadApp(); showToast(locked ? "Đã khóa thảo luận" : "Đã mở khóa thảo luận"); }
+  catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+// ============================================================
+// DISCUSSION (MEETINGSYSTEM STYLE: THREADS, REPLIES, DRIVE ATTACHMENTS, EDIT WITH LOCKED LINKS)
+// ============================================================
+function renderMeetingDiscussionHtml(lesson, sec, comments) {
+  const threads = [];
+  const repliesMap = {};
+  comments.forEach(cm => {
+    if (cm.parent_id) {
+      if (!repliesMap[cm.parent_id]) repliesMap[cm.parent_id] = [];
+      repliesMap[cm.parent_id].push(cm);
+    } else {
+      threads.push(cm);
+    }
+  });
+  threads.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+  const formKey = `disc_${lesson.lesson_id}_${sec.section_id}`;
+  if (!state.pendingAttachments[formKey]) state.pendingAttachments[formKey] = [];
+  const pending = state.pendingAttachments[formKey];
+
+  const itemsHtml = threads.length
+    ? threads.map(t => renderDiscussionItemHtml(t, repliesMap[t.comment_id] || [], lesson.locked, false)).join("")
+    : `<div style="text-align:center; padding:22px; color:var(--muted);">💬 Chưa có ý kiến thảo luận nào cho phần này.</div>`;
+
+  const formHtml = lesson.locked
+    ? `<div class="badge badge-danger" style="margin-top:14px;">🔒 Thảo luận bài giảng này đã được giáo viên khóa.</div>`
+    : `
+      <div class="discussion-form">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong style="font-size:14px;">💬 Viết ý kiến thảo luận — ${esc(sec.title)}</strong>
+          ${state.replyParentId ? `
+            <span class="badge badge-role">
+              Đang phản hồi: ${esc(state.replyParentName)}
+              <button type="button" style="border:none;background:none;cursor:pointer;font-weight:800;color:var(--danger);" onclick="cancelReply()">✕</button>
+            </span>` : ""}
+        </div>
+        <textarea id="discInput_${esc(formKey)}" rows="3" placeholder="Nhập câu hỏi, lời giải hoặc dán ảnh chụp bài làm trực tiếp (Ctrl+V), hỗ trợ $LaTeX$..." onpaste="handlePasteImageForAttachment(event, '${esc(formKey)}')"></textarea>
+
+        <div style="margin-top:10px; padding:10px 12px; background:#fff; border:1px solid var(--border); border-radius:10px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:700; color:#475569;">🖼️ Chèn ảnh trực tiếp hoặc đính kèm link Google Drive</span>
+            <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+              📷 Chọn / Chụp ảnh bài làm
+              <input type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFilesForAttachment('${esc(formKey)}', this.files); this.value='';" />
+            </label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input id="attUrl_${esc(formKey)}" type="text" placeholder="Hoặc dán link Google Drive: https://drive.google.com/file/d/.../view" style="flex:2; min-width:190px;" />
+            <input id="attName_${esc(formKey)}" type="text" placeholder="Tên file (tùy chọn)" style="flex:1; min-width:120px;" />
+            <button type="button" class="btn btn-sm" onclick="addPendingAttachment('${esc(formKey)}')">+ Thêm link</button>
+          </div>
+          <div id="attList_${esc(formKey)}" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            ${renderPendingAttachmentsHtml(formKey)}
+          </div>
+        </div>
+
+        <div style="margin-top:12px; text-align:right;">
+          <button class="btn btn-primary" onclick="submitMeetingComment('${esc(lesson.lesson_id)}', '${esc(sec.section_id)}', '${esc(formKey)}')">🚀 Gửi ý kiến</button>
+        </div>
+      </div>`;
+
+  return `<div class="discussion-thread">${itemsHtml}</div>${formHtml}`;
+}
+
+function renderDiscussionItemHtml(cm, replies, isLocked, isReply) {
+  const isTeacher = state.user.role === "teacher";
+  const canEdit = (cm.user_id === state.user.user_id) || isTeacher;
+  const atts = cm.attachments || [];
+  const imgAtts = atts.filter(a => a.type === "image" || isDirectImageUrl(a.url));
+  const linkAtts = atts.filter(a => !(a.type === "image" || isDirectImageUrl(a.url)));
+  const attsHtml = (imgAtts.length || linkAtts.length) ? `
+    ${imgAtts.length ? `
+      <div class="att-img-grid">
+        ${imgAtts.map(a => `
+          <div class="att-img-card" onclick="openDrivePreviewModal('${esc(a.url)}', '${esc(a.fileName || "Ảnh bài làm")}')">
+            <img src="${esc(a.url)}" alt="${esc(a.fileName || "Ảnh bài làm")}" />
+            <div class="att-img-cap">🖼️ ${esc(a.fileName || "Ảnh bài làm")}</div>
+          </div>`).join("")}
+      </div>` : ""}
+    ${linkAtts.length ? `
+      <div class="discussion-attachments">
+        ${linkAtts.map(a => `
+          <a class="attach-chip" href="javascript:void(0)" onclick="openDrivePreviewModal('${esc(a.url)}', '${esc(a.fileName || "Tài liệu")}')">
+            📎 ${esc(a.fileName || "Tài liệu Drive")}
+          </a>`).join("")}
+      </div>` : ""}
+  ` : "";
+
+  const repliesHtml = (!isReply && replies.length) ? `
+    <div class="discussion-reply-count" onclick="toggleRepliesBox('${esc(cm.comment_id)}')">
+      💬 ${replies.length} phản hồi (bấm để ẩn/hiện)
+    </div>
+    <div id="replies_${esc(cm.comment_id)}">
+      ${replies.map(r => renderDiscussionItemHtml(r, [], isLocked, true)).join("")}
+    </div>` : "";
+
+  return `
+    <div class="discussion-item ${cm.pinned ? "pinned" : ""} ${isReply ? "reply" : ""}">
+      <div class="discussion-author">
+        <span class="discussion-avatar">${esc((cm.user_name || "U").charAt(0).toUpperCase())}</span>
+        <span>${esc(cm.user_name)}</span>
+        <span class="badge ${cm.role === "teacher" ? "badge-role" : "badge-muted"}" style="font-size:11px;">${cm.role === "teacher" ? "Giáo viên" : "Học sinh"}</span>
+        <span class="discussion-time">${esc(fmtTime(cm.created_at))}</span>
+        ${cm.edited_at ? `<span class="discussion-time">✏️ Đã sửa</span>` : ""}
+        ${cm.pinned ? `<span class="badge badge-demo" style="font-size:11px;">📌 Đã ghim</span>` : ""}
+      </div>
+      <div class="discussion-content">${esc(cm.content)}</div>
+      ${attsHtml}
+      ${!isLocked ? `
+        <div class="discussion-actions">
+          ${!isReply ? `<button class="btn btn-sm" onclick="startReply('${esc(cm.comment_id)}', '${esc(cm.user_name)}')">↩ Phản hồi</button>` : ""}
+          ${canEdit ? `<button class="btn btn-sm" onclick="openEditCommentModal('${esc(cm.comment_id)}')">✏️ Sửa</button>` : ""}
+          ${isTeacher && !isReply ? `<button class="btn btn-sm" onclick="toggleCommentPin('${esc(cm.comment_id)}', ${!cm.pinned})">${cm.pinned ? "Bỏ ghim" : "📌 Ghim"}</button>` : ""}
+        </div>` : ""}
+      ${repliesHtml}
+    </div>`;
+}
+
+function toggleRepliesBox(cid) {
+  const el = document.getElementById("replies_" + cid);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function startReply(parentId, parentName) {
+  state.replyParentId = parentId;
+  state.replyParentName = parentName;
+  renderLessons();
+  refreshMath();
+}
+function cancelReply() {
+  state.replyParentId = "";
+  state.replyParentName = "";
+  renderLessons();
+  refreshMath();
+}
+
+function addPendingAttachment(formKey) {
+  const urlInp = document.getElementById("attUrl_" + formKey);
+  const nameInp = document.getElementById("attName_" + formKey);
+  const url = (urlInp.value || "").trim();
+  if (!url) return showToast("Vui lòng dán link Google Drive");
+  const fileName = (nameInp.value || "").trim() || "Tài liệu Drive";
+  if (!state.pendingAttachments[formKey]) state.pendingAttachments[formKey] = [];
+  state.pendingAttachments[formKey].push({ url, fileName });
+  urlInp.value = "";
+  nameInp.value = "";
+  renderAttachmentListDom(formKey);
+}
+function removePendingAttachment(formKey, idx) {
+  if (!state.pendingAttachments[formKey]) return;
+  state.pendingAttachments[formKey].splice(idx, 1);
+  renderAttachmentListDom(formKey);
+}
+function renderPendingAttachmentsHtml(formKey) {
+  const list = state.pendingAttachments[formKey] || [];
+  if (!list.length) return `<span class="muted" style="font-size:12px; font-style:italic;">Chưa có ảnh hoặc tài liệu đính kèm.</span>`;
+  return list.map((a, i) => {
+    if (a.type === "image" || isDirectImageUrl(a.url)) {
+      return `
+        <span class="att-pending-thumb">
+          <img src="${esc(a.url)}" alt="${esc(a.fileName)}" onclick="openDrivePreviewModal('${esc(a.url)}', '${esc(a.fileName)}')" style="cursor:zoom-in;" />
+          <span style="max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(a.fileName)}</span>
+          <button type="button" style="border:none;background:none;cursor:pointer;color:var(--danger);font-weight:800;" onclick="removePendingAttachment('${esc(formKey)}', ${i})">✕</button>
+        </span>`;
+    }
+    return `
+      <span class="attach-chip">
+        📎 ${esc(a.fileName)}
+        <button type="button" style="border:none;background:none;cursor:pointer;color:var(--danger);" onclick="removePendingAttachment('${esc(formKey)}', ${i})">✕</button>
+      </span>`;
+  }).join("");
+}
+
+function renderAttachmentListDom(formKey) {
+  const el = document.getElementById("attList_" + formKey);
+  if (!el) return;
+  el.innerHTML = renderPendingAttachmentsHtml(formKey);
+}
+
+async function handleImageFilesForAttachment(formKey, files) {
+  if (!files || !files.length) return;
+  if (!state.pendingAttachments[formKey]) state.pendingAttachments[formKey] = [];
+  for (const file of Array.from(files)) {
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 1100, 0.75);
+      state.pendingAttachments[formKey].push({
+        url: dataUrl,
+        fileName: file.name || ("anh_bai_lam_" + Date.now() + ".jpg"),
+        type: "image"
+      });
+    } catch (err) {
+      showToast("Không xử lý được ảnh: " + err.message);
+    }
+  }
+  renderAttachmentListDom(formKey);
+}
+
+async function handlePasteImageForAttachment(event, formKey) {
+  const items = event.clipboardData && event.clipboardData.items;
+  if (!items) return;
+  const imgFiles = [];
+  for (const item of Array.from(items)) {
+    if (item.type && item.type.startsWith("image/")) {
+      const f = item.getAsFile();
+      if (f) imgFiles.push(f);
+    }
+  }
+  if (imgFiles.length) {
+    event.preventDefault();
+    await handleImageFilesForAttachment(formKey, imgFiles);
+    showToast("Đã chèn ảnh từ bộ nhớ tạm");
+  }
+}
+
+async function submitMeetingComment(lessonId, sectionId, formKey) {
+  const inp = document.getElementById("discInput_" + formKey);
+  const content = (inp.value || "").trim();
+  const attachments = state.pendingAttachments[formKey] || [];
+  if (!content && !attachments.length) return showToast("Vui lòng nhập nội dung hoặc chèn ảnh bài làm");
+  try {
+    await callApi("postComment", {
+      lesson_id: lessonId, section_id: sectionId, parent_id: state.replyParentId || "",
+      class_id: state.currentClassId,
+      user_id: state.user.user_id, user_name: state.user.full_name, role: state.user.role,
+      content, attachments
+    });
+    state.pendingAttachments[formKey] = [];
+    state.replyParentId = "";
+    state.replyParentName = "";
+    await loadApp();
+    showToast("Đã gửi ý kiến thảo luận");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+function openEditCommentModal(commentId) {
+  const cm = (state.data.comments || []).find(c => c.comment_id === commentId);
+  if (!cm) return;
+  const formKey = "edit_" + commentId;
+  state.pendingAttachments[formKey] = [];
+  const oldAtts = cm.attachments || [];
+  openDynModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">✏️ Sửa ý kiến thảo luận</h3>
+      <button class="btn btn-sm" onclick="closeModal('dynModal')">✕</button>
+    </div>
+    <div class="field"><label>Nội dung ý kiến (có thể dán ảnh Ctrl+V)</label><textarea id="editCmContent" rows="4" onpaste="handlePasteImageForAttachment(event, '${esc(formKey)}')">${esc(cm.content)}</textarea></div>
+    <div class="field" style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+      <label>🔒 Ảnh &amp; Tài liệu đính kèm cũ (đã khóa để đảm bảo toàn vẹn)</label>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        ${oldAtts.length ? oldAtts.map(a => `<span class="attach-chip">🔒 ${esc(a.fileName || "Đính kèm")}</span>`).join("") : `<span class="muted">Không có tệp cũ.</span>`}
+      </div>
+      <div class="row-between" style="margin-bottom:6px;">
+        <label style="margin:0;">Bổ sung thêm ảnh hoặc link Google Drive mới</label>
+        <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">
+          📷 Chèn ảnh
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFilesForAttachment('${esc(formKey)}', this.files); this.value='';" />
+        </label>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <input id="attUrl_${esc(formKey)}" type="text" placeholder="https://drive.google.com/file/d/.../view" style="flex:2; min-width:160px;" />
+        <input id="attName_${esc(formKey)}" type="text" placeholder="Tên file" style="flex:1; min-width:100px;" />
+        <button type="button" class="btn btn-sm" onclick="addPendingAttachment('${esc(formKey)}')">+ Thêm link</button>
+      </div>
+      <div id="attList_${esc(formKey)}" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+    </div>
+    <div style="text-align:right;">
+      <button class="btn btn-primary" onclick="saveEditedComment('${esc(commentId)}', '${esc(formKey)}')">Lưu thay đổi</button>
+    </div>
+  `);
+}
+
+async function saveEditedComment(commentId, formKey) {
+  const content = document.getElementById("editCmContent").value.trim();
+  const newAtts = state.pendingAttachments[formKey] || [];
+  const oldCm = (state.data.comments || []).find(c => c.comment_id === commentId);
+  if (!content && !newAtts.length && !(oldCm && oldCm.attachments && oldCm.attachments.length)) {
+    return showToast("Nội dung hoặc đính kèm không được để trống");
+  }
+  try {
+    await callApi("editComment", {
+      comment_id: commentId,
+      content,
+      new_attachments: state.pendingAttachments[formKey] || []
+    });
+    state.pendingAttachments[formKey] = [];
+    closeModal("dynModal");
+    await loadApp();
+    showToast("Đã cập nhật ý kiến");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+async function toggleCommentPin(cid, pinned) {
+  try { await callApi("toggleCommentPin", { comment_id: cid, pinned }); await loadApp(); }
+  catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+// ============================================================
+// SECTION RESULTS (STUDENT VIEW & TEACHER/BOARD CLASS RESULTS + INLINE GRADING)
+// ============================================================
+function renderSectionResultsHtml(lesson, sec, secExam) {
+  if (!secExam) {
+    return `<p class="muted">Phần này chưa gắn bài kiểm tra nhanh nên chưa có kết quả làm bài.</p>`;
+  }
+  const subs = (state.data.submissions || []).filter(s => s.exam_id === secExam.exam_id);
+  if (state.user.role === "student") {
+    const mySub = subs.find(s => s.user_id === state.user.user_id);
+    if (!mySub) return `<p class="muted">Em chưa nộp bài kiểm tra nhanh của phần này. Hãy chuyển sang tab <strong>⚡ Kiểm tra nhanh</strong> để làm bài.</p>`;
+    if (mySub.status === "draft") return `<p class="badge badge-demo">📝 Em đang lưu bản nháp, chưa nộp chính thức.</p>`;
+    if (mySub.status === "waiting_grade") {
+      return `
+        <div style="padding:14px; border-radius:12px; background:var(--primary-soft); border:1px solid #bfdbfe;">
+          <strong>⏳ Đã nộp bài thành công</strong> (Mã biên nhận: <strong>${esc(mySub.receipt_code || mySub.sub_id)}</strong> · ${esc(fmtTime(mySub.submitted_at))}).<br/>
+          Bài có câu tự luận đang chờ thầy chấm và công bố điểm.
+        </div>`;
+    }
+    return `
+      <div style="padding:16px; border-radius:12px; background:var(--success-soft); border:1px solid #a7f3d0; margin-bottom:14px;">
+        <div style="font-size:18px; font-weight:800; color:#065f46;">🎉 Kết quả của em: ${esc(mySub.total_score)} điểm</div>
+        <div class="muted" style="color:#065f46;">Mã biên nhận: ${esc(mySub.receipt_code || "—")} · Nộp lúc: ${esc(fmtTime(mySub.submitted_at))}</div>
+        ${mySub.teacher_note ? `<div style="margin-top:8px;"><strong>Nhận xét của thầy:</strong> ${esc(mySub.teacher_note)}</div>` : ""}
+      </div>
+      <table>
+        <thead><tr><th>Câu</th><th>Kỹ năng / YCCĐ</th><th>Điểm đạt</th></tr></thead>
+        <tbody>
+          ${(secExam.questions || []).map((q, i) => `
+            <tr><td>Câu ${i + 1}</td><td>${esc(q.skill || "")}</td><td><strong>${esc(mySub.marks && mySub.marks[q.id] !== undefined ? mySub.marks[q.id] : "—")} / ${esc(q.points)}</strong></td></tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  // Teacher / Board view: full class roster status + inline essay grading
+  const classStudents = (state.data.students || []).filter(st => String(st.class_ids || "").includes(state.currentClassId));
+  const releasedSubs = subs.filter(s => s.status === "released");
+  const avg = releasedSubs.length ? (releasedSubs.reduce((a, b) => a + Number(b.total_score || 0), 0) / releasedSubs.length).toFixed(2) : "—";
+
+  const rowsHtml = classStudents.map(st => {
+    const sub = subs.find(s => s.user_id === st.user_id);
+    if (!sub || sub.status === "draft") {
+      return `<tr><td><strong>${esc(st.user_id)}</strong></td><td>${esc(st.full_name)}</td><td><span class="badge badge-muted">Chưa nộp</span></td><td>—</td><td>—</td></tr>`;
+    }
+    const badge = sub.status === "released"
+      ? `<span class="badge badge-live">Đã công bố</span>`
+      : `<span class="badge badge-demo">Chờ chấm tự luận</span>`;
+    return `<tr>
+      <td><strong>${esc(st.user_id)}</strong></td>
+      <td>${esc(st.full_name)}</td>
+      <td>${badge}</td>
+      <td><strong>${sub.status === "released" ? esc(sub.total_score) : `${esc(sub.auto_score)} (tự động)`}</strong></td>
+      <td>${esc(sub.receipt_code || "")} · ${esc(fmtTime(sub.submitted_at))}</td>
+    </tr>`;
+  }).join("");
+
+  const waitingSubs = subs.filter(s => s.status === "waiting_grade");
+  const inlineGradeHtml = (state.user.role === "teacher" && waitingSubs.length) ? `
+    <h4 style="margin:18px 0 8px;">✍️ Chấm nhanh câu tự luận đang chờ (${waitingSubs.length} bài)</h4>
+    ${waitingSubs.map(s => renderSingleGradeCardHtml(s, secExam)).join("")}` : "";
+
+  return `
+    <div class="row-between" style="margin-bottom:12px;">
+      <div>
+        <strong>${esc(secExam.title)}</strong>
+        <span class="muted" style="margin-left:8px;">Đã nộp: ${subs.filter(s => s.status !== "draft").length}/${classStudents.length} HS · Điểm TB: ${avg}</span>
+      </div>
+      <button class="btn btn-sm" onclick="exportGradesCsv('${esc(secExam.exam_id)}')">📥 Xuất CSV phần này</button>
+    </div>
+    <table>
+      <thead><tr><th>Mã HS</th><th>Họ và tên</th><th>Trạng thái</th><th>Điểm</th><th>Biên nhận / Giờ nộp</th></tr></thead>
+      <tbody>${rowsHtml || `<tr><td colspan="5" class="muted">Chưa có học sinh trong lớp.</td></tr>`}</tbody>
+    </table>
+    ${inlineGradeHtml}`;
+}
+
+// ============================================================
+// SHARED EXAM ENGINE (USED BY BOTH SECTION QUICK QUIZ & STANDALONE EXAMS)
+// ============================================================
+function getLocalDraftKey(examId) {
+  return `ntb_lms_local_draft_${examId}_${state.user ? state.user.user_id : ""}`;
+}
+function saveLocalDraftAnswer(examId, qid, val) {
+  try {
+    const key = getLocalDraftKey(examId);
+    const cur = JSON.parse(memory.getItem(key) || "{}");
+    cur[qid] = val;
+    memory.setItem(key, JSON.stringify(cur));
+  } catch (e) {}
+}
+
+function initExamTimerIfNeeded(exam, prefix) {
+  const el = document.getElementById(`timer_${prefix}_${exam.exam_id}`);
+  if (!el || state.user.role !== "student" || !exam.duration_minutes || exam.duration_minutes <= 0) return;
+  const mySub = (state.data.submissions || []).find(s => s.exam_id === exam.exam_id && s.user_id === state.user.user_id);
+  if (mySub && mySub.status !== "draft") return;
+  const startKey = `ntb_lms_timer_${exam.exam_id}_${state.user.user_id}`;
+  let startedAt = Number(memory.getItem(startKey) || 0);
+  if (!startedAt) { startedAt = Date.now(); memory.setItem(startKey, String(startedAt)); }
+  const endAt = startedAt + exam.duration_minutes * 60000;
+  const tidKey = `${prefix}_${exam.exam_id}`;
+  clearInterval(state.timerIntervals[tidKey]);
+  function tick() {
+    const target = document.getElementById(`timer_${prefix}_${exam.exam_id}`);
+    if (!target) { clearInterval(state.timerIntervals[tidKey]); return; }
+    const left = Math.max(0, Math.floor((endAt - Date.now()) / 1000));
+    const mm = String(Math.floor(left / 60)).padStart(2, "0");
+    const ss = String(left % 60).padStart(2, "0");
+    target.textContent = left > 0 ? `⏱️ Còn lại: ${mm}:${ss}` : "⏱️ Hết giờ làm bài";
+    if (left <= 0) clearInterval(state.timerIntervals[tidKey]);
+  }
+  tick();
+  state.timerIntervals[tidKey] = setInterval(tick, 1000);
+}
+
+function renderExamRunnerHtml(exam, prefix) {
+  const mySub = state.user.role === "student"
+    ? (state.data.submissions || []).find(s => s.exam_id === exam.exam_id && s.user_id === state.user.user_id)
+    : null;
+  const isLockedSub = mySub && mySub.status !== "draft";
+
+  let localDraft = {};
+  if (state.user.role === "student" && !isLockedSub) {
+    try { localDraft = JSON.parse(memory.getItem(getLocalDraftKey(exam.exam_id)) || "{}"); } catch (e) {}
+  }
+  const ans = Object.assign({}, (mySub && mySub.answers) || {}, localDraft);
+
+  let statusBanner = "";
+  if (state.user.role === "student" && mySub) {
+    if (mySub.status === "draft") {
+      statusBanner = `<div class="badge badge-demo" style="margin-bottom:12px;">📝 Đang có bản nháp đã lưu — Bạn có thể sửa và bấm Nộp bài chính thức.</div>`;
+    } else if (mySub.status === "waiting_grade") {
+      statusBanner = `
+        <div style="padding:12px 14px; border-radius:12px; background:var(--primary-soft); border:1px solid #bfdbfe; margin-bottom:12px;">
+          <strong>✅ Hệ thống đã ghi nhận bài nộp!</strong>
+          ${mySub.receipt_code ? ` Mã biên nhận: <strong>${esc(mySub.receipt_code)}</strong> ·` : ""}
+          Giờ nộp: ${esc(fmtTime(mySub.submitted_at))}. Phần tự luận đang chờ thầy chấm.
+        </div>`;
+    } else if (mySub.status === "released") {
+      statusBanner = `
+        <div style="padding:14px; border-radius:12px; background:var(--success-soft); border:1px solid #a7f3d0; margin-bottom:14px;">
+          <div style="font-weight:800; font-size:16px; color:#065f46;">🎉 Điểm chính thức: ${esc(mySub.total_score)} điểm ${mySub.receipt_code ? `(${esc(mySub.receipt_code)})` : ""}</div>
+          ${mySub.teacher_note ? `<div style="margin-top:4px; color:#064e3b;"><strong>Nhận xét của thầy:</strong> ${esc(mySub.teacher_note)}</div>` : ""}
+        </div>`;
+    }
+  }
+
+  const kindLabel = { choice: "Trắc nghiệm", tf: "Đúng / Sai", short: "Trả lời ngắn", essay: "Tự luận" };
+  const qsHtml = (exam.questions || []).map((q, idx) => {
+    const val = ans[q.id] ?? "";
+    let inputHtml = "";
+    const disabledAttr = (isLockedSub || state.user.role !== "student") ? "disabled" : "";
+    const radioName = `ans_${prefix}_${exam.exam_id}_${q.id}`;
+    const inputId = `ans_${prefix}_${exam.exam_id}_${q.id}`;
+    if (q.kind === "choice") {
+      inputHtml = (q.opt || []).map((o, oi) => `
+        <label class="opt-label">
+          <input type="radio" name="${esc(radioName)}" value="${oi}" ${String(val) === String(oi) ? "checked" : ""} ${disabledAttr}
+            onchange="saveLocalDraftAnswer('${esc(exam.exam_id)}','${esc(q.id)}','${oi}')" />
+          <span>${esc(o)}</span>
+        </label>`).join("");
+    } else if (q.kind === "tf") {
+      inputHtml = `
+        <label class="opt-label"><input type="radio" name="${esc(radioName)}" value="true" ${val === "true" ? "checked" : ""} ${disabledAttr} onchange="saveLocalDraftAnswer('${esc(exam.exam_id)}','${esc(q.id)}','true')" /> <span>Đúng</span></label>
+        <label class="opt-label"><input type="radio" name="${esc(radioName)}" value="false" ${val === "false" ? "checked" : ""} ${disabledAttr} onchange="saveLocalDraftAnswer('${esc(exam.exam_id)}','${esc(q.id)}','false')" /> <span>Sai</span></label>`;
+    } else if (q.kind === "short") {
+      inputHtml = `<input type="text" id="${esc(inputId)}" value="${esc(val)}" placeholder="Nhập đáp án ngắn..." ${disabledAttr} oninput="saveLocalDraftAnswer('${esc(exam.exam_id)}','${esc(q.id)}',this.value)" />`;
+    } else {
+      inputHtml = `<textarea id="${esc(inputId)}" rows="3" placeholder="Trình bày lời giải tự luận..." ${disabledAttr} oninput="saveLocalDraftAnswer('${esc(exam.exam_id)}','${esc(q.id)}',this.value)">${esc(val)}</textarea>`;
+    }
+    const markBadge = (mySub && mySub.status === "released" && mySub.marks && mySub.marks[q.id] !== undefined)
+      ? `<span class="badge badge-live">${esc(mySub.marks[q.id])}/${esc(q.points)} đ</span>`
+      : `<span class="badge badge-muted">${esc(q.points)} điểm</span>`;
+    return `
+      <div class="q-card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div>
+            <strong>Câu ${idx + 1}</strong>
+            <span class="badge badge-role" style="margin-left:6px; font-size:11px;">${esc(kindLabel[q.kind] || q.kind)}</span>
+            ${q.skill ? `<span class="muted" style="margin-left:6px; font-size:12px;">YCCĐ: ${esc(q.skill)}</span>` : ""}
+          </div>
+          ${markBadge}
+        </div>
+        <div style="margin-bottom:8px;">${esc(q.text)}</div>
+        ${inputHtml}
+      </div>`;
+  }).join("");
+
+  const sheetHtml = `
+    <div>
+      ${statusBanner}
+      ${qsHtml}
+      ${state.user.role === "student" && !isLockedSub ? `
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn" onclick="submitExamById('${esc(exam.exam_id)}', '${esc(prefix)}', true)">💾 Lưu nháp</button>
+          <button class="btn btn-primary" onclick="submitExamById('${esc(exam.exam_id)}', '${esc(prefix)}', false)">🚀 Nộp bài chính thức (1 lần)</button>
+        </div>` : ""}
+    </div>`;
+
+  const bodyHtml = exam.pdf_url ? `
+    <div class="pdf-split">
+      <div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong>📄 Đề thi PDF</strong>
+          <a class="btn btn-sm" href="${esc(exam.pdf_url)}" target="_blank" rel="noopener noreferrer">Mở PDF tab mới ↗</a>
+        </div>
+        <iframe class="pdf-frame" src="${esc(toDrivePreviewUrl(exam.pdf_url))}" allow="autoplay"></iframe>
+      </div>
+      <div>${sheetHtml}</div>
+    </div>` : sheetHtml;
+
+  return `
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">${esc(exam.title)}</h3>
+      ${(state.user.role === "student" && !isLockedSub && exam.duration_minutes > 0) ? `<span id="timer_${esc(prefix)}_${esc(exam.exam_id)}" class="timer-pill">⏱️ ${exam.duration_minutes}:00</span>` : ""}
+    </div>
+    ${bodyHtml}`;
+}
+
+async function submitExamById(examId, prefix, isDraft) {
+  const exam = (state.data.exams || []).find(ex => ex.exam_id === examId);
+  if (!exam) return;
+  if (!isDraft && !await askDemo("Nộp bài mẫu? Sau khi nộp sẽ không sửa lại được.")) return;
+  const answers = {};
+  (exam.questions || []).forEach(q => {
+    if (q.kind === "choice" || q.kind === "tf") {
+      const checked = document.querySelector(`input[name="ans_${prefix}_${examId}_${q.id}"]:checked`);
+      answers[q.id] = checked ? checked.value : "";
+    } else {
+      const el = document.getElementById(`ans_${prefix}_${examId}_${q.id}`);
+      answers[q.id] = el ? el.value : "";
+    }
+  });
+  try {
+    const res = await callApi("submitExam", {
+      exam_id: exam.exam_id, class_id: exam.class_id,
+      user_id: state.user.user_id, user_name: state.user.full_name,
+      answers, isDraft
+    });
+    if (!isDraft) memory.removeItem(getLocalDraftKey(exam.exam_id));
+    await loadApp();
+    showToast(isDraft ? "Đã lưu nháp trong phiên dùng thử" : `Đã nộp bài! Mã biên nhận: ${res.receipt_code || "OK"}`);
+  } catch (err) { showToast("Không nộp được bài mẫu (đã giữ nháp trong phiên): " + err.message); }
+}
+
+// ============================================================
+// STANDALONE EXAMS TAB + SHARED EXAM CREATOR MODAL
+// ============================================================
+function renderExams() {
+  const exams = (state.data.exams || []).filter(ex => ex.class_id === state.currentClassId && !ex.section_id);
+  if (!state.selectedExamId || !exams.some(ex => ex.exam_id === state.selectedExamId)) {
+    state.selectedExamId = exams[0] ? exams[0].exam_id : "";
+  }
+  const listEl = document.getElementById("examList");
+  if (!exams.length) {
+    listEl.innerHTML = `<p class="muted">Chưa có đề kiểm tra định kỳ nào cho lớp này.</p>`;
+    document.getElementById("examDetail").innerHTML = `<div class="card"><p class="muted">Chọn hoặc tạo đề kiểm tra mới.</p></div>`;
+    return;
+  }
+  listEl.innerHTML = exams.map(ex => `
+    <button class="item-btn ${ex.exam_id === state.selectedExamId ? "active" : ""}" onclick="selectExam('${esc(ex.exam_id)}')">
+      <div style="font-weight:700;">${ex.pdf_url ? "📄 " : ""}${esc(ex.title)}</div>
+      <div class="muted" style="font-size:12px;">
+        ${(ex.questions || []).length} câu ${ex.duration_minutes ? `· ${ex.duration_minutes} phút` : ""}
+      </div>
+    </button>
+  `).join("");
+
+  const cur = exams.find(ex => ex.exam_id === state.selectedExamId);
+  document.getElementById("examDetail").innerHTML = `<div class="card">${renderExamRunnerHtml(cur, "standalone")}</div>`;
+  initExamTimerIfNeeded(cur, "standalone");
+}
+function selectExam(id) { state.selectedExamId = id; renderExams(); refreshMath(); }
+
+function openExamCreatorModal(lessonId, sectionId) {
+  const exams = (state.data.exams || []).filter(ex => ex.class_id === state.currentClassId);
+  const defaultJson = JSON.stringify([
+    { id: "q1", kind: "choice", skill: "COS-CHON", points: 2.5, text: "Câu 1 (theo đề PDF hoặc trắc nghiệm)", opt: ["A", "B", "C", "D"], key: "1" },
+    { id: "q2a", kind: "tf", skill: "COS-GOC", points: 2.5, text: "Ý 2a (Đúng / Sai)", opt: ["Đúng", "Sai"], key: "true" },
+    { id: "q3", kind: "short", skill: "COS-TINH", points: 2.5, text: "Câu 3 (Trả lời ngắn)", key: "5" },
+    { id: "q4", kind: "essay", skill: "COS-LAPLUAN", points: 2.5, text: "Câu 4 (Tự luận)" }
+  ], null, 2);
+
+  openDynModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">${sectionId ? "⚡ Tạo Kiểm tra nhanh cho phần bài giảng" : "📝 Tạo Đề kiểm tra định kỳ"}</h3>
+      <button class="btn btn-sm" onclick="closeModal('dynModal')">✕</button>
+    </div>
+    <div class="field"><label>Tên đề kiểm tra</label><input id="meTitle" type="text" placeholder="VD: Kiểm tra nhanh Phần 1" /></div>
+    <div class="grid-2">
+      <div class="field"><label>Thời gian (phút, 0 = không giới hạn)</label><input id="meDuration" type="number" min="0" value="${sectionId ? 10 : 15}" /></div>
+      <div class="field"><label>Hạn nộp (tùy chọn)</label><input id="meClose" type="datetime-local" /></div>
+    </div>
+    <div class="field"><label>Link đề PDF Google Drive (tùy chọn — mở song song phiếu trả lời)</label><input id="mePdf" type="text" placeholder="https://drive.google.com/file/d/.../view" /></div>
+    ${!sectionId ? `
+      <div class="field"><label>So sánh đối chiếu với đề trước (tùy chọn)</label>
+        <select id="meCompare"><option value="">-- Không đối chiếu --</option>${exams.map(e => `<option value="${esc(e.exam_id)}">${esc(e.title)}</option>`).join("")}</select>
+      </div>` : ""}
+    <div class="field" style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+      <label>Dán nhanh bảng đáp án 5 cột từ Excel / Sheets (tùy chọn)</label>
+      <textarea id="meTsv" rows="3" placeholder="1&#9;TN&#9;B&#9;2.5&#9;COS-CHON&#10;2a&#9;DS&#9;Đúng&#9;2.5&#9;COS-GOC&#10;3&#9;NGAN&#9;5&#9;2.5&#9;COS-TINH&#10;4&#9;TL&#9;&#9;2.5&#9;COS-LAPLUAN" style="font-family:monospace; font-size:12px;"></textarea>
+      <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="parseModalTsv()">⚡ Chuyển bảng 5 cột sang câu hỏi</button>
+    </div>
+    <div class="field"><label>Cấu trúc câu hỏi (JSON)</label><textarea id="meJson" rows="6" style="font-family:monospace; font-size:12px;">${esc(defaultJson)}</textarea></div>
+    <div style="text-align:right;">
+      <button class="btn btn-primary" onclick="saveNewExam('${esc(lessonId)}', '${esc(sectionId)}')">🚀 Phát hành đề</button>
+    </div>
+  `);
+}
+
+function parseModalTsv() {
+  const raw = document.getElementById("meTsv").value;
+  if (!raw.trim()) return showToast("Vui lòng dán bảng 5 cột trước");
+  const qs = [], ids = new Set();
+  const fold = value => String(value ?? "").trim().toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  const types = new Map([
+    ["tn","choice"], ["choice","choice"], ["mcq","choice"],
+    ["ds","tf"], ["tf","tf"], ["dung sai","tf"],
+    ["ngan","short"], ["short","short"], ["tl","essay"], ["essay","essay"]
+  ]);
+  for (const [index, line] of raw.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    const cols = line.split("\t");
+    const row = index + 1;
+    const [label, inputType, ansRaw, weight, skill] = cols.map(v => v.trim());
+    if (["cau","so cau","id"].includes(fold(label))) continue;
+    const error = msg => showToast("Dòng " + row + ": " + msg);
+    if (cols.length !== 5 || !/^[0-9]+[a-z]?$/i.test(label)) return error("Cần 5 cột, số câu như 1 hoặc 2a.");
+    const id = "q" + label.toLowerCase();
+    if (ids.has(id)) return error("Trùng mã câu.");
+    ids.add(id);
+    const kind = types.get(fold(inputType));
+    if (!kind) return error("Loại câu không hợp lệ (TN, DS, NGAN, TL).");
+    const points = Number(weight.replace(",", "."));
+    if (!weight || !Number.isFinite(points) || points <= 0) return error("Điểm phải là số dương.");
+    const question = { id, kind, skill: skill || "YCCD", points, text: "Câu " + label + " (theo đề)" };
+    if (kind === "choice") {
+      question.opt = ["A","B","C","D"];
+      const key = question.opt.indexOf(ansRaw.toUpperCase());
+      if (key < 0) return error("Đáp án TN phải là A, B, C hoặc D.");
+      question.key = String(key);
+    } else if (kind === "tf") {
+      question.opt = ["Đúng","Sai"];
+      const ans = fold(ansRaw);
+      if (["dung","d","true","1"].includes(ans)) question.key = "true";
+      else if (["sai","s","false","0"].includes(ans)) question.key = "false";
+      else return error("Đáp án DS phải là Đúng hoặc Sai.");
+    } else if (kind === "short") {
+      if (!ansRaw) return error("Thiếu đáp án trả lời ngắn.");
+      question.key = ansRaw;
+    }
+    qs.push(question);
+  }
+  if (!qs.length) return showToast("Không có câu hỏi hợp lệ");
+  document.getElementById("meJson").value = JSON.stringify(qs, null, 2);
+  showToast("Đã chuyển " + qs.length + " câu hỏi");
+}
+
+async function saveNewExam(lessonId, sectionId) {
+  const title = document.getElementById("meTitle").value.trim();
+  if (!title) return showToast("Vui lòng nhập tên đề kiểm tra");
+  let qs;
+  try { qs = JSON.parse(document.getElementById("meJson").value); }
+  catch (e) { return showToast("JSON câu hỏi không hợp lệ: " + e.message); }
+  const cmpEl = document.getElementById("meCompare");
+  try {
+    await callApi("createExam", {
+      class_id: state.currentClassId,
+      lesson_id: lessonId || "",
+      section_id: sectionId || "",
+      title, questions: qs,
+      close_at: document.getElementById("meClose").value || "",
+      compare_exam_id: cmpEl ? cmpEl.value : "",
+      pdf_url: document.getElementById("mePdf").value.trim(),
+      duration_minutes: Number(document.getElementById("meDuration").value || 0)
+    });
+    closeModal("dynModal");
+    await loadApp();
+    showToast("Đã phát hành đề kiểm tra");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+// ============================================================
+// GRADING & CSV EXPORT
+// ============================================================
+function renderSingleGradeCardHtml(s, exam) {
+  const isTeacher = state.user.role === "teacher";
+  const essays = (exam && exam.questions || []).filter(q => q.kind === "essay");
+  const essayInputs = essays.map(q => `
+    <div style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; margin-top:8px;">
+      <div style="font-size:13px; font-weight:700;">Câu tự luận (${esc(q.points)} đ): ${esc(q.text)}</div>
+      <div style="margin:6px 0; padding:8px; background:#fff; border-radius:8px; border:1px solid var(--border);">
+        <strong>Bài làm của HS:</strong> ${esc((s.answers && s.answers[q.id]) || "(Bỏ trống)")}
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label style="margin:0;">Điểm tự luận:</label>
+        <input type="number" step="0.25" min="0" max="${esc(q.points)}" id="gm_${esc(s.sub_id)}_${esc(q.id)}"
+          value="${s.marks && s.marks[q.id] !== null && s.marks[q.id] !== undefined ? esc(s.marks[q.id]) : ""}"
+          style="width:110px;" ${!isTeacher ? "disabled" : ""} />
+      </div>
+    </div>`).join("");
+  return `
+    <div class="q-card" style="background:#fff;">
+      <div class="row-between">
+        <div>
+          <strong>${esc(s.user_name)}</strong> (${esc(s.user_id)}) · <span class="muted">${esc(exam ? exam.title : s.exam_id)}</span>
+        </div>
+        <span class="badge ${s.status === "released" ? "badge-live" : "badge-demo"}">
+          ${s.status === "released" ? `Đã công bố (${esc(s.total_score)} đ)` : `Chờ chấm (Tự động: ${esc(s.auto_score)} đ)`}
+        </span>
+      </div>
+      ${essayInputs}
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="gnote_${esc(s.sub_id)}" value="${esc(s.teacher_note || "")}" placeholder="Nhận xét gửi học sinh..." style="flex:1; min-width:220px;" ${!isTeacher ? "disabled" : ""} />
+        ${isTeacher ? `<button class="btn btn-success btn-sm" onclick="gradeSub('${esc(s.sub_id)}', '${esc(s.exam_id)}')">✅ Lưu điểm &amp; Công bố</button>` : ""}
+      </div>
+    </div>`;
+}
+
+function renderGrading() {
+  const el = document.getElementById("gradingList");
+  const subs = (state.data.submissions || []).filter(s => s.class_id === state.currentClassId && s.status !== "draft");
+  if (!subs.length) { el.innerHTML = `<p class="muted">Chưa có bài nộp nào trong lớp này.</p>`; return; }
+  el.innerHTML = subs.map(s => {
+    const exam = (state.data.exams || []).find(ex => ex.exam_id === s.exam_id);
+    return renderSingleGradeCardHtml(s, exam);
+  }).join("");
+}
+
+async function gradeSub(subId, examId) {
+  const exam = (state.data.exams || []).find(ex => ex.exam_id === examId);
+  const essayMarks = {};
+  (exam && exam.questions || []).filter(q => q.kind === "essay").forEach(q => {
+    const inp = document.getElementById(`gm_${subId}_${q.id}`);
+    essayMarks[q.id] = inp ? Number(inp.value || 0) : 0;
+  });
+  const note = (document.getElementById(`gnote_${subId}`) || {}).value || "";
+  try {
+    await callApi("gradeSubmission", { sub_id: subId, essay_marks: essayMarks, teacher_note: note });
+    await loadApp();
+    showToast("Đã lưu điểm và công bố cho học sinh");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+function exportGradesCsv(filterExamId) {
+  const subs = (state.data.submissions || []).filter(s => s.class_id === state.currentClassId && s.status !== "draft" && (!filterExamId || s.exam_id === filterExamId));
+  if (!subs.length) return showToast("Chưa có dữ liệu điểm để xuất");
+  const rows = [["Ma_HS", "Ho_ten", "Lop", "Bai_kiem_tra", "Trang_thai", "Diem_tu_dong", "Tong_diem", "Ma_bien_nhan", "Nhan_xet"]];
+  subs.forEach(s => {
+    const exam = (state.data.exams || []).find(ex => ex.exam_id === s.exam_id);
+    rows.push([
+      s.user_id, s.user_name, s.class_id, exam ? exam.title : s.exam_id,
+      s.status === "released" ? "Đã công bố" : "Chờ chấm",
+      s.auto_score ?? "", s.total_score ?? "", s.receipt_code || "", (s.teacher_note || "").replace(/\r?\n/g, " ")
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Bang_diem_${state.currentClassId}${filterExamId ? "_" + filterExamId : ""}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ============================================================
+// INSIGHTS & SUPPORT + USERS MANAGEMENT
+// ============================================================
+function renderInsights() {
+  const el = document.getElementById("insightsContent");
+  const isTeacher = state.user.role === "teacher";
+  const supports = (state.data.supports || []).filter(sp => sp.class_id === state.currentClassId);
+  const subs = (state.data.submissions || []).filter(s => s.class_id === state.currentClassId && s.status === "released");
+  const exams = (state.data.exams || []).filter(ex => ex.class_id === state.currentClassId);
+  const avg = subs.length ? (subs.reduce((a, b) => a + Number(b.total_score || 0), 0) / subs.length).toFixed(2) : "—";
+
+  const cmpExams = exams.filter(ex => ex.compare_exam_id);
+  let cmpHtml = `<p class="muted">Chưa có cặp đề kiểm tra đối chiếu (Lần 1 → Lần 2) trong lớp này.</p>`;
+  if (cmpExams.length) {
+    cmpHtml = cmpExams.map(ex2 => {
+      const ex1 = (state.data.exams || []).find(x => x.exam_id === ex2.compare_exam_id);
+      const s1Map = {};
+      (state.data.submissions || []).filter(s => s.exam_id === ex2.compare_exam_id && s.status === "released").forEach(s => { s1Map[s.user_id] = Number(s.total_score || 0); });
+      const s2Map = {};
+      (state.data.submissions || []).filter(s => s.exam_id === ex2.exam_id && s.status === "released").forEach(s => { s2Map[s.user_id] = Number(s.total_score || 0); });
+      const allIds = new Set([...Object.keys(s1Map), ...Object.keys(s2Map)]);
+      const paired = Array.from(allIds).filter(id => s1Map[id] !== undefined && s2Map[id] !== undefined);
+      const avg1 = paired.length ? (paired.reduce((a, id) => a + s1Map[id], 0) / paired.length) : null;
+      const avg2 = paired.length ? (paired.reduce((a, id) => a + s2Map[id], 0) / paired.length) : null;
+      const delta = (avg1 !== null && avg2 !== null) ? (avg2 - avg1).toFixed(2) : "—";
+      return `
+        <div style="padding:12px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px;">
+          <strong>${esc(ex1 ? ex1.title : ex2.compare_exam_id)}</strong> → <strong>${esc(ex2.title)}</strong>
+          <div class="muted" style="margin-top:4px;">
+            Ghép cặp đủ 2 lần: <strong>${paired.length}</strong> HS · Thiếu cặp: <strong>${allIds.size - paired.length}</strong> HS<br/>
+            TB Lần 1: <strong>${avg1 !== null ? avg1.toFixed(2) : "—"}</strong> → TB Lần 2: <strong>${avg2 !== null ? avg2.toFixed(2) : "—"}</strong>
+            (Chênh lệch: <strong>${Number(delta) > 0 ? "+" + delta : delta}</strong>)
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  const skillStats = {};
+  subs.forEach(s => {
+    const ex = exams.find(x => x.exam_id === s.exam_id);
+    if (!ex) return;
+    (ex.questions || []).forEach(q => {
+      if (!q.skill || q.kind === "essay") return;
+      if (!skillStats[q.skill]) skillStats[q.skill] = { earned: 0, max: 0 };
+      const m = s.marks && s.marks[q.id];
+      if (m !== null && m !== undefined) {
+        skillStats[q.skill].earned += Number(m);
+        skillStats[q.skill].max += Number(q.points || 0);
+      }
+    });
+  });
+  const skillRows = Object.keys(skillStats).map(sk => {
+    const st = skillStats[sk];
+    return `<tr><td><strong>${esc(sk)}</strong></td><td>${st.max ? Math.round((st.earned / st.max) * 100) : 0}%</td></tr>`;
+  }).join("");
+
+  const classStudents = (state.data.students || []).filter(st => String(st.class_ids || "").includes(state.currentClassId));
+  const lessons = (state.data.lessons || []).filter(l => l.class_id === state.currentClassId);
+
+  el.innerHTML = `
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="kpi-card"><div class="kpi-lbl">Bài đã công bố điểm</div><div class="kpi-val">${subs.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Điểm trung bình lớp</div><div class="kpi-val">${avg}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Nhiệm vụ bổ trợ đang mở</div><div class="kpi-val">${supports.filter(x => x.status === "open").length}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">🎯 Nhiệm vụ ôn tập bổ trợ</h3>
+        ${isTeacher ? `
+          <div style="padding:12px; border:1px dashed #93c5fd; border-radius:12px; background:#f8fafc; margin-bottom:14px;">
+            <div class="field"><label>Học sinh</label><select id="spStudent">${classStudents.map(st => `<option value="${esc(st.user_id)}">${esc(st.full_name)} (${esc(st.user_id)})</option>`).join("")}</select></div>
+            <div class="field"><label>Gắn với bài giảng</label><select id="spLesson">${lessons.map(l => `<option value="${esc(l.lesson_id)}">${esc(l.title)}</option>`).join("")}</select></div>
+            <div class="field"><label>Mã YCCĐ / Kỹ năng cần củng cố</label><input id="spSkill" type="text" placeholder="VD: COS-CHON" /></div>
+            <div class="field"><label>Hướng dẫn ôn tập</label><input id="spNote" type="text" placeholder="VD: Ôn lại Phần 1 và làm bài kiểm tra nhanh" /></div>
+            <button class="btn btn-primary btn-sm" onclick="createSupportTask()">+ Giao bài bổ trợ</button>
+          </div>` : ""}
+        ${supports.length ? supports.map(sp => `
+          <div class="q-card" style="background:#fff;">
+            <div class="row-between">
+              <div><strong>${esc(sp.skill || "Ôn tập")}</strong> · <span class="muted">HS: ${esc(sp.user_id)}</span></div>
+              <span class="badge ${sp.status === "closed" ? "badge-live" : "badge-demo"}">${sp.status === "closed" ? "Đã hoàn thành" : "Đang mở"}</span>
+            </div>
+            <div style="margin:6px 0;">${esc(sp.note)}</div>
+            ${sp.status === "open" ? `<button class="btn btn-sm" onclick="completeSupport('${esc(sp.task_id)}')">✓ Đánh dấu đã hoàn thành</button>` : ""}
+          </div>`).join("") : `<p class="muted">Chưa có nhiệm vụ bổ trợ nào.</p>`}
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📊 Đối chiếu ghép cặp &amp; Tỷ lệ đạt YCCĐ</h3>
+        ${cmpHtml}
+        ${skillRows ? `<table style="margin-top:12px;"><thead><tr><th>Mã YCCĐ</th><th>Tỷ lệ đạt</th></tr></thead><tbody>${skillRows}</tbody></table>` : ""}
+      </div>
+    </div>`;
+}
+
+async function createSupportTask() {
+  const uid = document.getElementById("spStudent").value;
+  if (!uid) return showToast("Chưa có học sinh trong lớp");
+  try {
+    await callApi("createSupportTask", {
+      class_id: state.currentClassId, user_id: uid, lesson_id: document.getElementById("spLesson").value,
+      skill: document.getElementById("spSkill").value.trim(), note: document.getElementById("spNote").value.trim()
+    });
+    await loadApp();
+    showToast("Đã giao nhiệm vụ bổ trợ");
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+async function completeSupport(tid) {
+  try { await callApi("completeSupportTask", { task_id: tid }); await loadApp(); showToast("Đã hoàn thành nhiệm vụ bổ trợ"); }
+  catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+function renderUsers() {
+  const el = document.getElementById("usersContent");
+  if (!el || (state.user.role !== "teacher" && state.user.role !== "board")) return;
+  const isTeacher = state.user.role === "teacher";
+  const students = (state.data.students || []).filter(st => String(st.class_ids || "").includes(state.currentClassId));
+  el.innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">Danh sách học sinh lớp ${esc(state.currentClassId)} (${students.length})</h3>
+        <table>
+          <thead><tr><th>Mã HS</th><th>Họ và tên</th><th>Lớp</th></tr></thead>
+          <tbody>${students.length ? students.map(st => `<tr><td><strong>${esc(st.user_id)}</strong></td><td>${esc(st.full_name)}</td><td>${esc(st.class_ids)}</td></tr>`).join("") : `<tr><td colspan="3" class="muted">Chưa có học sinh.</td></tr>`}</tbody>
+        </table>
+      </div>
+      ${isTeacher ? `
+      <div class="card">
+        <h3 style="margin-top:0;">Thêm / Cấp lại PIN học sinh</h3>
+        <div class="grid-2">
+          <div class="field"><label>Mã học sinh</label><input id="uId" type="text" placeholder="VD: hs04" /></div>
+          <div class="field"><label>Mã PIN mới</label><input id="uPin" type="text" value="1111" /></div>
+        </div>
+        <div class="field"><label>Họ và tên</label><input id="uName" type="text" placeholder="VD: Phạm Quốc Bảo" /></div>
+        <button class="btn btn-primary btn-sm" onclick="saveSingleUser()">Lưu học sinh vào lớp ${esc(state.currentClassId)}</button>
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <h4 style="margin:0 0 8px;">Nhập nhanh hàng loạt (CSV: mã, họ tên, PIN)</h4>
+        <textarea id="uBulk" rows="4" placeholder="hs04,Phạm Quốc Bảo,1234&#10;hs05,Võ Thảo Vy,5678" style="font-family:monospace; font-size:12px;"></textarea>
+        <button class="btn btn-sm" style="margin-top:8px;" onclick="bulkImportUsers()">📥 Nhập danh sách vào lớp ${esc(state.currentClassId)}</button>
+      </div>` : ""}
+    </div>`;
+}
+async function saveSingleUser() {
+  const uid = document.getElementById("uId").value.trim();
+  if (!uid) return showToast("Nhập mã học sinh");
+  try {
+    await callApi("upsertUser", {
+      user_id: uid, full_name: document.getElementById("uName").value.trim(),
+      pin: document.getElementById("uPin").value.trim() || "1111",
+      role: "student", class_id: state.currentClassId, class_ids: state.currentClassId
+    });
+    await loadApp();
+    showToast("Đã cập nhật tài khoản " + uid);
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+async function bulkImportUsers() {
+  const raw = document.getElementById("uBulk").value.trim();
+  if (!raw) return;
+  const users = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+    const [user_id, full_name, pin] = line.split(/[,\t]/).map(s => (s || "").trim());
+    return { user_id, full_name: full_name || user_id, pin: pin || "1111", role: "student", class_id: state.currentClassId };
+  }).filter(u => u.user_id);
+  try {
+    const res = await callApi("bulkImportUsers", { class_id: state.currentClassId, users });
+    await loadApp();
+    showToast(`Đã nhập ${res.count || users.length} học sinh`);
+  } catch (err) { showToast("Lỗi: " + err.message); }
+}
+
+</script>
+</body>
+</html>

@@ -148,11 +148,21 @@ function initAuth() {
                     // ============================================================
                     const avatarEl = document.getElementById('userAvatar');
                     if (avatarEl) {
+                        const initial = (window.currentUser.displayName || 'U').trim().charAt(0).toUpperCase() || 'U';
+                        avatarEl.textContent = initial;
                         if (user.photoURL) {
-                            avatarEl.innerHTML = `<img src="${user.photoURL}" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-                        } else {
-                            const initial = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
-                            avatarEl.textContent = initial;
+                            try {
+                                const url = new URL(user.photoURL);
+                                if (url.protocol === 'https:' && !url.username && !url.password) {
+                                    const photo = document.createElement('img');
+                                    photo.alt = '';
+                                    photo.referrerPolicy = 'no-referrer';
+                                    photo.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
+                                    photo.addEventListener('error', () => { avatarEl.textContent = initial; }, { once: true });
+                                    photo.src = url.href;
+                                    avatarEl.replaceChildren(photo);
+                                }
+                            } catch { /* Keep initials for an invalid URL. */ }
                         }
                     }
                     

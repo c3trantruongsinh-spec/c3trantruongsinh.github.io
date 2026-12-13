@@ -12,6 +12,8 @@
        Hiển thị section đăng ký phòng
        -------------------------------------------------------- */
     function showBooking() {
+        const classroom = document.getElementById('digitalClassroom');
+        if (classroom) classroom.hidden = true;
         // 1. Ẩn pageContainer (chứa dashboard, meetings...)
         const pageContainer = document.getElementById('pageContainer');
         if (pageContainer) {
