@@ -108,7 +108,7 @@ function initAuth() {
                         teamId: (userData && userData.teamId) || null,
                         photoURL: user.photoURL || ''
                     };
-                    console.log('✅ window.currentUser đã sẵn sàng:', window.currentUser.uid);
+                    window.updateAccountAdminNav?.();
                     
                     // ============================================================
                     // 1. HIỂN THỊ TÊN NGƯỜI DÙNG

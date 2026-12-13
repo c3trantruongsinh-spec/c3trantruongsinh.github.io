@@ -426,6 +426,10 @@ async function loadPage(page, params = {}) {
                 }
                 break;
                 
+            case 'account-admin':
+                if (typeof renderAccountAdmin === 'function') await renderAccountAdmin(container);
+                break;
+
             case 'admin':
                 if (typeof renderAdmin === 'function') {
                     await renderAdmin(container);
@@ -1729,60 +1733,7 @@ function setupImageDropHandler(quill) {
         const files = dataTransfer.files;
         if (!files || files.length === 0) return;
 
-        const imageFiles = [];
-
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (file.type && file.type.startsWith('image/')) {
-                imageFiles.push(file);
-            }
-        }
-
-        if (imageFiles.length === 0) {
-            return;
-        }
-
-        console.log(`🖱️ Đã phát hiện ${imageFiles.length} ảnh từ drag&drop — đang upload...`);
-
-        for (const file of imageFiles) {
-            try {
-                await uploadFileToCloudinary(file, quill);
-            } catch (err) {
-                console.error('Lỗi upload ảnh từ drag&drop:', err);
-            }
-        }
-    }, false);
-}
-
-/**
- * Khởi tạo TẤT CẢ handler ảnh cho 1 Quill instance
- * Gọi hàm này sau khi tạo Quill xong
- * @param {Object} quill - Quill instance
- */
-function setupImageHandlers(quill) {
-    if (!quill) return;
-
-    setupImagePasteHandler(quill);
-    setupImageDropHandler(quill);
-
-    console.log('✅ Đã gắn tất cả handler ảnh (paste + drag&drop) cho Quill');
-}
-
-window.uploadFileToCloudinary = uploadFileToCloudinary;
-window.selectAndUploadImage = selectAndUploadImage;
-window.setupImagePasteHandler = setupImagePasteHandler;
-window.setupImageDropHandler = setupImageDropHandler;
-window.setupImageHandlers = setupImageHandlers;
-// ============================================================
-// VISUAL FORMULA BUILDER — Modal nhập công thức Toán
-// Tích hợp Quick Toolbar (Toán - Lý - Hóa) cho giáo viên THPT
-// ============================================================
-
-// Biến lưu trạng thái modal đang mở
-window._formulaModalState = {
-    quill: null,
-    mode: 'insert',
-    editingElement: null,
+        const ima…441 tokens truncated…ent: null,
     opening: false
 };
 
