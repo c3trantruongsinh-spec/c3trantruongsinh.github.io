@@ -669,6 +669,16 @@ function addAttachmentTagFromInput(formKey, isEdit = false) {
         return false;
     }
     
+    if (/^(disc_|edit_disc_)/.test(formKey)) {
+        if (!discussionDriveUrl(url)) {
+            showToast('Chỉ dùng liên kết HTTPS của Google Drive hoặc Google Docs.', 'error');
+            return false;
+        }
+        if (getPendingLinks(formKey).length >= 8) {
+            showToast('Tối đa 8 tài liệu trong một ý kiến.', 'warning');
+            return false;
+        }
+    }
     const fileId = extractGoogleDriveId(url);
     if (!fileId) {
         showToast('Không nhận diện được Google Drive File ID. Vui lòng kiểm tra lại link.', 'error');
@@ -1250,7 +1260,7 @@ function renderRichContent(str) {
  * @param {string} placeholder
  * @returns {Object|null} Quill instance hoặc null nếu lỗi
  */
-function initQuillEditor(selector, initialContent, placeholder) {
+function initQuillEditor(selector, initialContent, placeholder, options = {}) {
     if (typeof Quill === 'undefined') {
         console.warn('Quill.js chưa load. Kiểm tra CDN.');
         return null;
@@ -1291,7 +1301,8 @@ function initQuillEditor(selector, initialContent, placeholder) {
                 ],
                 handlers: {
                     image: function() {
-                        selectAndUploadImage(this.quill);
+                        if (options.privateDiscussion) this.quill.discussionPickImage?.();
+                        else selectAndUploadImage(this.quill);
                     },
                     formula: function() {
                         openFormulaModal(this.quill, '', 'insert', null);
@@ -1315,7 +1326,7 @@ function initQuillEditor(selector, initialContent, placeholder) {
     });
     
     bindFormulaEditHandler(quill);
-    setupImageHandlers(quill);
+    if (!options.privateDiscussion) setupImageHandlers(quill);
     if (initialContent && String(initialContent).trim()) {
         const s = String(initialContent);
         if (isHtmlContent(s)) {

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/formula-modal.css">
     <link rel="stylesheet" href="css/booking.css">
-    <link rel="stylesheet" href="css/resource-library.css?v=2">
+    <link rel="stylesheet" href="css/resource-library.css?v=3">
     <link rel="stylesheet" href="account-admin/style.css?v=1">
     <link rel="stylesheet" href="lop-hoc-so/workspace.css?v=2">
     <!-- SweetAlert2 - Thư viện tạo Popup -->
@@ -40,6 +40,13 @@
     <!-- Plugin Resize Ảnh — PHẢI LOAD SAU QUILL -->
     <script src="https://cdn.jsdelivr.net/npm/resize-quill-image@1.0.13/dist/index.iife.js"></script>
 
+    <style>
+      .discussion-live-math{white-space:pre-wrap;overflow-x:auto;padding:.7rem;margin:.35rem 0;border:1px solid #cddfed;border-radius:.65rem;background:#f2f8ff}
+      .discussion-live-math[hidden]{display:none}
+      .discussion-inline-image img{display:block;margin:.4rem 0;border-radius:.6rem}
+      .discussion-form input[type=file],.form-group input[type=file]{max-width:100%;margin:.3rem 0}
+      .discussion-privacy{font-size:.85rem;color:#38546c}
+    </style>
 </head>
 <body>
     
@@ -233,15 +240,17 @@
     <script src="js/database.js"></script>
     <script src="../school-sync.js?v=2"></script>
     <script src="js/resource-library.config.js?v=1"></script>
-    <script src="js/resource-library.js?v=2"></script>
+    <script src="js/resource-library.js?v=3"></script>
     <script src="account-admin/config.js?v=1"></script>
     <script src="account-admin/ui.js?v=1"></script>
     <script src="lop-hoc-so/workspace.js?v=1"></script>
-    <script src="js/ui.js?v=lopso1"></script>
+    <script src="js/ui.js?v=discussion2"></script>
 
     <!-- Modules phụ thuộc (cần trước meetings.js) -->
     <script src="js/tasks.js"></script>
-    <script src="js/discussion.js"></script>
+    <script src="../shared/discussion-media.js?v=1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="js/discussion.js?v=2"></script>
     <script src="js/confirmation.js"></script>
     <script src="js/activity-log.js"></script>
     <script src="js/archive.js"></script>

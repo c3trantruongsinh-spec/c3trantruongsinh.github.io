@@ -514,6 +514,36 @@
   }
   return target;
  }
+ const media=window.WebttsDiscussionMedia;
+ function discussionInput(f,input) {
+  const preview=node('div',null,'discussion-preview');
+  preview.setAttribute('aria-label','Xem trước công thức');preview.hidden=true;
+  const chooser=formField('input','Chọn ảnh hoặc dán vào ô ý kiến','photo',{type:'file',accept:'image/png,image/jpeg,image/webp'});
+  const imageSlot=node('div',null,'discussion-preview'), status=node('p','','small');
+  status.setAttribute('aria-live','polite'); imageSlot.hidden=true;
+  const remove=btn('Bỏ ảnh');remove.type='button';remove.hidden=true;
+  let data='',version=0,busy=false;
+  const clear=()=>{++version;data='';busy=false;imageSlot.replaceChildren();imageSlot.hidden=true;remove.hidden=true;status.textContent='';f.elements.photo.value='';};
+  const accept=async file=>{
+   clear();const turn=version;busy=true;status.textContent='Đang nén ảnh…';
+   try{
+    const result=await media.encode(file);if(turn!==version)return;
+    data=result;imageSlot.append(media.image(result,'Ảnh sẽ gửi'));imageSlot.hidden=false;remove.hidden=false;
+    status.textContent='Ảnh chỉ hiển thị trong lớp. Không gửi thông tin riêng hoặc đáp án.';
+   }catch(e){if(turn===version)status.textContent=e.message;}
+   finally{if(turn===version)busy=false;}
+  };
+  remove.onclick=clear;
+  f.append(preview,chooser,imageSlot,remove,status);
+  const refresh=media.bindPreview(input,preview);
+  f.elements.photo.onchange=e=>{if(e.target.files?.[0])accept(e.target.files[0]);};
+  media.pasteImage(input,accept);f.addEventListener('reset',()=>{clear();refresh();});
+  return ()=>{if(busy)throw Error('Chờ ảnh xử lý xong.');return data;};
+ }
+ function discussionAttachments(el,p) {
+  const img=media?.image(p.image);if(img)el.append(img);
+  if(p.link)el.append(link(p.link,'Mở tài liệu đính kèm ↗'));
+ }
  function partDiscussion(id,sid,details){
   const box=node('section',null,'part-discussion'), heading=node('h4','Thảo luận phần này');
   const cid=current, uid=user.uid, ver=selVersion, name=profile.name, teacher=profile.role==='teacher';
@@ -522,8 +552,9 @@
   let replyTo='', loaded=false;
   const cancel=btn('Hủy trả lời');cancel.type='button';cancel.hidden=true;
   cancel.onclick=()=>{replyTo='';prompt.textContent='';cancel.hidden=true;};
-  f.append(prompt,formField('textarea','Ý kiến (hỗ trợ LaTeX)','text',{rows:2,maxLength:1500}),
-   formField('input','Liên kết ảnh/tài liệu Drive (không bắt buộc)','link',{type:'url',maxLength:420}),cancel,btn('Gửi thảo luận','primary'));
+  f.append(prompt,formField('textarea','Ý kiến (gõ công thức giữa hai dấu $)','text',{rows:3,maxLength:1500}));
+  const imageValue=discussionInput(f,f.elements.text);
+  f.append(formField('input','Link Drive của PDF, Word, slide hoặc tài liệu khác','link',{type:'url',maxLength:420}),cancel,btn('Gửi thảo luận','primary'));
   async function load(){
    if(ver!==selVersion)return;
    const [posts,pins]=await Promise.all([db.ref(path).orderByChild('at').limitToLast(60).get().then(r=>r.val()),val(pinPath)]);
@@ -533,8 +564,8 @@
    const card=(ref,p,child)=>{
     const el=node('div',null,child?'note comment-reply':'note'), actions=node('div',null,'actions post-actions');
     el.append(node('strong',(pins?.[ref]===true?'Ghim · ':'')+p.name),node('small',time(p.at)),formatted('p',p.text,'content-body'));
+    discussionAttachments(el,p);
     if(p.link){
-     el.append(link(p.link,'Mở ảnh hoặc tài liệu Drive ↗'));
      const id=p.link.match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)\//)?.[1];
      if(id){
       const toggle=btn('Xem tệp trong thảo luận');toggle.type='button';
@@ -562,8 +593,9 @@
   f.onsubmit=ev=>{ev.preventDefault();run(f,async()=>{
    if(ver!==selVersion)return;
    const note=text(f,'text'), file=drive(text(f,'link'));
-   if(!note&&!file)throw new Error('Nhập ý kiến hoặc liên kết Drive.');
-   await db.ref(path).push({by:uid,name,text:note,link:file,replyTo,at:ts()}); f.reset();cancel.onclick();await load();
+   const image=imageValue();
+   if(!note&&!file&&!image)throw new Error('Nhập ý kiến hoặc đính kèm ảnh/tài liệu.');
+   await db.ref(path).push({by:uid,name,text:note,link:file,replyTo,at:ts(),...(image?{image}:{})}); f.reset();cancel.onclick();await load();
   });};
   box.append(heading,displayed,f);
   const start=()=>{if(!details.open||loaded)return;loaded=true;load().catch(e=>{loaded=false;displayed.textContent=fail(e);});};
@@ -639,14 +671,18 @@
    if(ver!==selVersion)return;
    const h=node('h3','Thảo luận chung của lớp'), f=node('form');
    const post=btn('Gửi ý kiến','primary'); post.type='submit';
-   f.append(formField('textarea','Viết ý kiến (không nhập điểm hay thông tin riêng)','comment',{maxLength:1500,rows:2,required:true}),post);
+   f.append(formField('textarea','Viết ý kiến (gõ công thức giữa hai dấu $)','comment',{maxLength:1500,rows:3}));
+   const imageValue=discussionInput(f,f.elements.comment);
+   f.append(formField('input','Link Drive của PDF, Word, slide hoặc tài liệu khác','link',{type:'url',maxLength:420}),post);
    f.onsubmit=e=>{e.preventDefault();run(f,async()=>{
-    const note=text(f,'comment'); if(!note)throw new Error('Nhập ý kiến trước khi gửi.');
-    await db.ref(p).push({by:uid,name:displayName,text:note,at:ts()});
+    if(ver!==selVersion)return;
+    const note=text(f,'comment'), image=imageValue(), file=drive(text(f,'link'));
+    if(!note&&!file&&!image)throw new Error('Nhập ý kiến hoặc đính kèm ảnh/tài liệu.');
+    await db.ref(p).push({by:uid,name:displayName,text:note,at:ts(),...(image?{image}:{}),...(file?{link:file}:{})});
     await chatLoad(); message('Đã gửi ý kiến cho lớp.');
    });};
    discussion.replaceChildren(h,...Object.values(o||{}).sort((a,b)=>a.at-b.at).map(q=>{
-    const x=node('div',null,'note'); x.append(node('strong',q.name),node('p',q.text,'content-body'),node('small',time(q.at)));return x;
+    const x=node('div',null,'note'); x.append(node('strong',q.name),formatted('p',q.text,'content-body'),node('small',time(q.at)));discussionAttachments(x,q);return x;
    }),f);
   };
   const workLoad=async () => {

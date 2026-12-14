@@ -42,3 +42,8 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,t
 .pdf-embed{display:block;width:100%;height:min(65vh,720px);border:1px solid #dae4ee;margin:.7rem 0}
 @media(max-width:480px){.course-tabs{display:grid;grid-template-columns:1fr 1fr}.report-table th,.report-table td{padding:.35rem}}
 .course-tabs[hidden]{display:none}
+
+.discussion-preview{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;border:1px solid #d7e3ef;border-radius:10px;padding:.65rem;background:#f5f9fe}
+.discussion-preview[hidden]{display:none}
+.note>img,.comment-reply>img{display:block;margin:.5rem 0;border-radius:8px}
+.part-discussion input[type=file],#content input[type=file]{max-width:100%}

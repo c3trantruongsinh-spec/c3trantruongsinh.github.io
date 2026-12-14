@@ -26,6 +26,9 @@ def start(browser,w,who=None):
     p=browser.new_page(viewport={'width':w,'height':860})
     for name in ('app','auth','database'):
         p.route(f'**/firebase-{name}-compat.js', lambda route,_req,n=name: route.fulfill(status=200,content_type='application/javascript',body=(sdk/f'{n}.js').read_bytes()))
+    for script in ('katex.min.js','auto-render.min.js'):
+        if (sdk/script).exists():
+            p.route('**/'+script, lambda route,_req,n=script: route.fulfill(status=200, content_type='application/javascript', body=(sdk/n).read_bytes()))
     p.route('https://drive.google.com/file/d/mock_pdf/preview',lambda route: route.fulfill(status=200,body='PDF mock'))
     p.goto(URL)
     expect(p.locator('#login')).to_be_visible(timeout=12000)
@@ -56,8 +59,20 @@ with sync_playwright() as p:
         expect(teacher.get_by_role('button',name='Bài nhiều phần: '+lesson)).to_be_visible(timeout=12000)
         teacher.get_by_role('button',name='Bài nhiều phần: '+lesson).click()
         part=teacher.locator('.lesson-part').first
-        part.get_by_label('Ý kiến (hỗ trợ LaTeX)').fill('Nhận xét $x+1$.')
+        part.get_by_label('Ý kiến (gõ công thức giữa hai dấu $)').fill('Nhận xét $x+1$.')
+        expect(part.locator('.discussion-preview .katex')).to_be_visible()
+        part.locator('[name=link]').fill('https://drive.google.com/file/d/mock_doc/view')
+        part.locator('[name=text]').evaluate("""el=>{
+          const canvas=document.createElement('canvas');canvas.width=40;canvas.height=25;
+          const bits=canvas.toDataURL('image/png').split(',')[1];
+          const file=new File([Uint8Array.from(atob(bits),c=>c.charCodeAt(0))],'paste.png',{type:'image/png'});
+          const dt=new DataTransfer();dt.items.add(file);
+          el.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:dt}));
+        }""")
+        expect(part.get_by_alt_text('Ảnh sẽ gửi')).to_be_visible()
         part.get_by_role('button',name='Gửi thảo luận').click()
+        expect(part.get_by_alt_text('Ảnh đính kèm')).to_be_visible()
+        expect(part.get_by_role('link',name='Mở tài liệu đính kèm')).to_be_visible()
         expect(part).to_contain_text('Nhận xét')
         part.get_by_role('button',name='Ghim',exact=True).click()
         expect(part).to_contain_text('Ghim ·')
@@ -83,8 +98,10 @@ with sync_playwright() as p:
         student.get_by_text('2. Lý thuyết',exact=True).click()
         theory=student.locator('.lesson-part').nth(1)
         expect(theory).to_contain_text('Nhận xét')
+        expect(theory.get_by_alt_text('Ảnh đính kèm')).to_be_visible()
+        expect(theory.locator('.note .katex').first).to_be_visible()
         theory.get_by_role('button',name='Trả lời').click()
-        theory.get_by_label('Ý kiến (hỗ trợ LaTeX)').fill('Em đã đọc.')
+        theory.get_by_label('Ý kiến (gõ công thức giữa hai dấu $)').fill('Em đã đọc.')
         theory.get_by_role('button',name='Gửi thảo luận').click()
         expect(theory).to_contain_text('Em đã đọc.')
         student.locator('#content').get_by_role('button',name='Kiểm tra nhanh: '+quiz).click()

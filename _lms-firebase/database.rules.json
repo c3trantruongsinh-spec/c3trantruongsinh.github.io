@@ -94,7 +94,7 @@
               ".validate": false
             },
             ".write": "((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student')) && root.child('units').child($cid).child($unit).exists() && !data.exists() && newData.exists() && $post.matches(/^[A-Za-z0-9_-]{1,64}$/)",
-            ".validate": "newData.hasChildren([\"by\",\"name\",\"text\",\"at\"])",
+            ".validate": "newData.hasChildren([\"by\",\"name\",\"text\",\"at\"]) && (newData.child('text').val().length > 0 || newData.child('link').exists() || newData.child('image').exists())",
             "by": {
               ".validate": "newData.val() === auth.uid"
             },
@@ -102,10 +102,16 @@
               ".validate": "newData.val() === root.child('roleByUser').child(auth.uid).child($cid).child('name').val()"
             },
             "text": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1500"
+              ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 1500"
             },
             "at": {
               ".validate": "newData.val() === now"
+            },
+            "link": {
+              ".validate": "newData.isString() && newData.val().length <= 420 && (newData.val() === '' || newData.val().matches(/^https:\\/\\/(drive|docs)\\.google\\.com\\/[A-Za-z0-9_/?&=%.#~+:-]+$/)) && newData.val().length > 0"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 65536 && newData.val().matches(/^data:image\\/jpeg;base64,\\/9j\\/[A-Za-z0-9+\\/]+={0,2}$/)"
             }
           }
         }
@@ -203,7 +209,7 @@
                 ".validate": false
               },
               ".write": "root.child('lmsV3').val() === true && ((auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'teacher') || (auth != null && root.child('classInfo').child($cid).child('active').val() === true && root.child('roleByUser').child(auth.uid).child($cid).child('role').val() === 'student')) && root.child('units').child($cid).child($unit).child('kind').val() === 'lesson' && $part.matches(/^p([0-9]|1[01])$/) && !data.exists() && newData.exists() && $post.matches(/^[A-Za-z0-9_-]{1,64}$/)",
-              ".validate": "newData.hasChildren([\"by\",\"name\",\"text\",\"link\",\"at\",\"replyTo\"]) && (newData.child('text').val().length > 0 || newData.child('link').val().length > 0)",
+              ".validate": "newData.hasChildren([\"by\",\"name\",\"text\",\"link\",\"at\",\"replyTo\"]) && (newData.child('text').val().length > 0 || newData.child('link').val().length > 0 || newData.child('image').exists())",
               "by": {
                 ".validate": "newData.val() === auth.uid"
               },
@@ -221,6 +227,9 @@
               },
               "replyTo": {
                 ".validate": "newData.isString() && (newData.val() === '' || (newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/) && root.child('partPostsV3').child($cid).child($unit).child($part).child(newData.val()).exists() && root.child('partPostsV3').child($cid).child($unit).child($part).child(newData.val()).child('replyTo').val() === ''))"
+              },
+              "image": {
+                ".validate": "newData.isString() && newData.val().length <= 65536 && newData.val().matches(/^data:image\\/jpeg;base64,\\/9j\\/[A-Za-z0-9+\\/]+={0,2}$/)"
               }
             }
           }
