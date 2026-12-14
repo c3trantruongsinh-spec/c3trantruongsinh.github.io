@@ -61,18 +61,60 @@
  function lesson(intro, sections) {
   if (!Array.isArray(sections)||sections.length<1||sections.length>12) throw new Error('Bài giảng cần 1–12 phần.');
   return {type:'sections', intro:str(intro,1200,'Giới thiệu',true),
-   sections:sections.map(({title,body,link},i)=>({title:str(title,140,'Tiêu đề phần '+(i+1)),
-    body:str(body,4200,'Nội dung phần '+(i+1)),link:media(link,'Học liệu phần '+(i+1))}))};
+   sections:sections.map(({title,body,link,sid},i)=>({title:str(title,140,'Tiêu đề phần '+(i+1)),
+    body:str(body,4200,'Nội dung phần '+(i+1)),link:media(link,'Học liệu phần '+(i+1)),
+    ...(sid?{sid:partId(sid)}:{})}))};
  }
- function quiz(raw, target='') {
+ function partId(value) {
+  if(typeof value!=='string'||!/^p(?:[0-9]|1[01])$/.test(value))throw new Error('Mã phần không hợp lệ.');
+  return value;
+ }
+ function anchor(section, index) { return section.sid??partId('p'+index); }
+ function orderedLesson(intro, sections) {
+  const result=lesson(intro,sections);
+  if(new Set(result.sections.map(anchor)).size!==sections.length)throw new Error('Các phần trùng mã.');
+  return result;
+ }
+ function quiz(raw, target='', periodic=false) {
   const {title,questions}=importQuiz(raw);
   let parent;
   if (target) {
    const [id,n,...extra]=target.split(':');
-   if (extra.length || !key.test(id) || !/^(?:[0-9]|1[01])$/.test(n)) throw new Error('Phần bài giảng liên kết không hợp lệ.');
-   parent={id,part:Number(n)};
+   if (extra.length || !key.test(id) || !/^p?(?:[0-9]|1[01])$/.test(n)) throw new Error('Phần bài giảng liên kết không hợp lệ.');
+   parent= n.startsWith('p') ? {id,sid:partId(n)} : {id,part:Number(n)};
   }
-  return {title, content:{type:'quiz',questions,...(parent?{parent}:{})}};
+  if(periodic){
+   const sequence=[...Array(12).fill('choice'),...Array(4).fill('tf'),...Array(6).fill('short')];
+   if(questions.length!==22||questions.some((q,i)=>q.kind!==sequence[i]||
+      (q.kind==='choice'||q.kind==='tf')&&q.choices?.length!==4))
+    throw new Error('Đề chuẩn phải theo thứ tự 12 trắc nghiệm (4 phương án), 4 đúng/sai (4 ý), 6 trả lời ngắn.');
+  }
+  return {title, content:{type:'quiz',questions,...(parent?{parent}:{}),...(periodic?{periodic:true}:{})}};
+ }
+ function pdf(url, directions) {
+  const link=media(url,'Đề PDF');
+  if(!/^https:\/\/drive\.google\.com\/(?:file\/d\/[A-Za-z0-9_-]+\/(?:view|preview)|open\?id=[A-Za-z0-9_-]+)/.test(link))throw new Error('Dùng liên kết tệp PDF cụ thể trên Drive, không dùng liên kết thư mục.');
+  return {type:'pdf',url:link,directions:str(directions,4000,'Yêu cầu làm bài')};
+ }
+ function rosterText(raw) {
+  if(typeof raw!=='string'||raw.length>20000)throw new Error('Danh sách quá dài.');
+  const rows=raw.trim().split(/\r?\n/).filter(x=>x.trim());
+  if(!rows.length||rows.length>100)throw new Error('Nhập 1–100 học sinh mỗi lượt.');
+  const seen=new Set();
+  return rows.map((line,i)=>{
+   const tokens=line.split('\t').map(t=>t.trim()),[uid,name]=tokens;
+   if(tokens.length!==2||!key.test(uid)||seen.has(uid))throw new Error('Dòng '+(i+1)+': cần UID và họ tên, ngăn bằng Tab, không trùng UID.');
+   seen.add(uid); return {uid,name:str(name,100,'Họ tên dòng '+(i+1)),role:'student'};
+  });
+ }
+ function csv(rows) {
+  const safe=x=>{
+   if(typeof x==='number' && Number.isFinite(x))return String(x);
+   let v=String(x??'').replace(/[\u0000\r\n]/g,' ');
+   if(/^[\s\uFEFF]*[=+@-]/.test(v)||/^[\t\r]/.test(v))v="'"+v;
+   return '"'+v.replace(/"/g,'""')+'"';
+  };
+  return '\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')+'\r\n';
  }
  function pack(data) {
   const out=prefix+JSON.stringify(data);
@@ -83,10 +125,11 @@
   if (typeof value!=='string' || value.length>8000 || !value.startsWith(prefix)) return null;
   try {
    const d=JSON.parse(value.slice(prefix.length));
-   if (d?.type==='sections') return lesson(d.intro,d.sections);
+   if (d?.type==='sections') return orderedLesson(d.intro,d.sections);
+   if (d?.type==='pdf') return pdf(d.url,d.directions);
    if (d?.type==='quiz') {
     const input=d.questions.map(q=>({kind:q.kind,text:q.text,image:q.image,...(q.kind==='tf'&&q.choices?{statements:q.choices}:{opt:q.choices})}));
-    return quiz(JSON.stringify({questions:input}),d.parent?d.parent.id+':'+d.parent.part:'').content;
+    return quiz(JSON.stringify({questions:input}),d.parent?d.parent.id+':'+(d.parent.sid??d.parent.part):'',d.periodic===true).content;
    }
   } catch { /* keep malformed envelopes out of the renderer */ }
   return null;
@@ -112,5 +155,5 @@
   if(result.length>12000) throw new Error('Bài làm vượt 12.000 ký tự.');
   return result;
  }
- return {importQuiz,lesson,quiz,pack,unpack,answerText};
+ return {importQuiz,lesson,orderedLesson,anchor,quiz,pdf,rosterText,csv,pack,unpack,answerText};
 });

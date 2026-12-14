@@ -103,3 +103,39 @@ test('structured lessons and quick quizzes retain existing class and submission 
  await assertSucceeds(put('teacher','reviews/A/quick/student2',{score:9,note:'Khá',by:'teacher',at:serverTimestamp()}));
  assert.equal((await assertSucceeds(snap('student2','reviews/A/quick/student2'))).val().score,9);
 });
+
+test('V3 optional lesson editing, roster access, part replies and teacher pins remain scoped',async()=>{
+ const {default:edu}=await import('../lop-hoc-so/learning-content.js');
+ const body=edu.pack(edu.orderedLesson('',[{sid:'p0',title:'Lý thuyết',body:'Giới thiệu',link:''},{sid:'p1',title:'Vận dụng',body:'Bài tập',link:''}]));
+ const getRootData=async()=>{
+  await env.withSecurityRulesDisabled(async x=>{
+   await set(ref(x.database(),'lmsV3'),true);
+   await set(ref(x.database(),'roleByUser/student1/A'),{role:'student',name:'Em Một'});
+  });
+ };
+ await assertFails(put('teacher','lmsV3',true));
+ await getRootData();
+ await assertSucceeds(put('teacher','units/A/structured',{...base,kind:'lesson',body,link:'',createdAt:serverTimestamp()}));
+ const saved=(await snap('teacher','units/A/structured')).val();
+ await assertSucceeds(put('teacher','units/A/structured',{...saved,title:'Tiêu đề đã sửa'}));
+ await assertFails(put('teacher','units/A/structured',{...saved,kind:'assignment'}));
+ await assertFails(put('teacher','units/A/structured',{...saved,createdAt:serverTimestamp()}));
+ await assertFails(put('teacher','units/A/a1',{...(await snap('teacher','units/A/a1')).val(),title:'Đổi đề đã giao'}));
+ await assertSucceeds(put('admin','classRosterV3/A/student1',{role:'student',name:'Em Một'}));
+ await assertSucceeds(snap('teacher','classRosterV3/A'));
+ await assertFails(snap('student1','classRosterV3/A'));
+ await assertFails(snap('other','classRosterV3/A'));
+ await assertFails(put('teacher','classRosterV3/A/student1',{role:'teacher',name:'Em Một'}));
+ const thread='partPostsV3/A/structured/p0', pin='partPinsV3/A/structured/p0';
+ const comment={by:'student1',name:'Em Một',text:'Dùng $x$.',link:'',at:serverTimestamp(),replyTo:''};
+ await assertSucceeds(put('student1',thread+'/m1',comment));
+ await assertSucceeds(put('student1',thread+'/m2',{...comment,replyTo:'m1',link:'https://drive.google.com/file/d/abc/view'}));
+ await assertFails(put('student1',thread+'/m3',{...comment,replyTo:'m2'}));
+ await assertFails(put('student1',thread+'/m3',{...comment,link:'https://other.invalid/image.png'}));
+ await assertFails(put('student1',pin+'/m1',true));
+ await assertSucceeds(put('teacher',pin+'/m1',true));
+ await assertFails(put('teacher',pin+'/m2',true));
+ await assertFails(snap('other',thread));
+ await assertFails(snap('other',pin));
+ await assertSucceeds(rm('teacher',pin+'/m1'));
+});

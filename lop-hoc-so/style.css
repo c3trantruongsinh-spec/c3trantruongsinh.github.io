@@ -27,3 +27,18 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,t
 .quiz-preview{max-height:30rem;overflow:auto}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding-bottom:.25rem}
 @media(max-width:480px){.quiz-option select{max-width:100%}.quiz-option:has(select){flex-wrap:wrap}}
+
+.course-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
+.course-tabs button[aria-pressed="true"]{background:#173f62;color:#fff;border-color:#173f62}
+.course-tabs [hidden]{display:none}
+.lesson-editor .actions,.post-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.part-discussion,.section-quiz{padding:.7rem 0;margin:.6rem 0;border-top:1px solid #e1e8f0}
+.comment-reply{margin-inline-start:1rem}
+.report-scroll{overflow:auto}
+.report-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.report-table caption{text-align:left;font-weight:700;margin:.45rem 0}
+.report-table th,.report-table td{border-bottom:1px solid #e1e8f0;text-align:left;padding:.55rem;overflow-wrap:anywhere}
+.report-table th{background:#eef3f8}
+.pdf-embed{display:block;width:100%;height:min(65vh,720px);border:1px solid #dae4ee;margin:.7rem 0}
+@media(max-width:480px){.course-tabs{display:grid;grid-template-columns:1fr 1fr}.report-table th,.report-table td{padding:.35rem}}
+.course-tabs[hidden]{display:none}
