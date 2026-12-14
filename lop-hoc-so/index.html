@@ -4,15 +4,15 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
  <title>Lớp học số | THCS và THPT Trần Trường Sinh</title>
- <link rel="stylesheet" href="style.css?v=2">
+ <link rel="stylesheet" href="style.css?v=3">
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-database-compat.js"></script>
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
- <script defer src="learning-content.js?v=1"></script>
- <script defer src="app.js?v=2"></script>
+ <script defer src="learning-content.js?v=2"></script>
+ <script defer src="app.js?v=3"></script>
 </head>
 <body>
  <header><div class="wrap nav"><a href="../">‹ Trang chủ trường</a><button id="logout" hidden>Đăng xuất</button></div></header>
@@ -46,10 +46,30 @@
       <button class="primary">Cập nhật quyền</button>
      </form>
     </div>
+    <section id="roster-admin" class="separator" hidden>
+     <form id="bulk-members">
+      <h3>Thêm danh sách học sinh</h3>
+      <label>Mã lớp<input name="cid" maxlength="64" pattern="[A-Za-z0-9_-]{1,64}" required></label>
+      <label>Dán hai cột từ bảng tính: UID, Họ tên<textarea name="rows" maxlength="20000" rows="5" required></textarea></label>
+      <p class="small">Chỉ thêm học sinh đã có tài khoản LMS; không tạo tài khoản, không đổi vai trò giáo viên. Tối đa 100 học sinh/lượt.</p>
+      <button class="primary">Đối chiếu và thêm học sinh</button>
+     </form>
+     <form id="sync-roster" class="separator">
+      <label>Mã lớp cần đồng bộ danh sách hiện hữu<input name="cid" maxlength="64" pattern="[A-Za-z0-9_-]{1,64}" required></label>
+      <button>Đồng bộ danh sách cho báo cáo</button>
+     </form>
+    </section>
    </details>
    <div id="class-selector" class="card" hidden><label>Chọn lớp<select id="classes"></select></label></div>
    <section id="classroom" hidden>
     <div id="class-heading" class="heading"></div>
+    <nav id="course-tabs" aria-label="Phân hệ của lớp" class="course-tabs" hidden>
+     <button type="button" data-view="lessons" aria-pressed="true">Bài giảng</button>
+     <button type="button" data-view="exams" aria-pressed="false">Kiểm tra JSON/PDF</button>
+     <button type="button" data-view="grades" aria-pressed="false">Chấm và xuất điểm</button>
+     <button type="button" data-view="progress" aria-pressed="false">Đối chiếu tiến bộ</button>
+     <button type="button" data-view="manage" aria-pressed="false" hidden>Lớp &amp; thành viên</button>
+    </nav>
     <details id="teach" class="card" hidden><summary>Đăng bài giảng hoặc giao bài tập</summary>
      <form id="unit-form">
       <label>Loại nội dung<select name="kind"><option value="lesson">Bài giảng</option><option value="assignment">Bài tập</option></select></label>
@@ -71,7 +91,8 @@
       <div class="actions"><button id="add-section" type="button">+ Thêm phần</button><button class="primary" type="submit">Đăng bài nhiều phần</button></div>
      </form>
      <form id="quiz-form" class="separator">
-      <h3>Kiểm tra nhanh từ tệp JSON</h3>
+      <h3>Kiểm tra nhanh hoặc định kỳ từ JSON</h3>
+      <label>Loại đề<select name="mode"><option value="quick">Kiểm tra nhanh</option><option value="periodic">Định kỳ: 12 trắc nghiệm · 4 đúng/sai · 6 trả lời ngắn</option></select></label>
       <label>Tiêu đề (có thể để trống để lấy tên từ tệp)<input name="title" maxlength="140"></label>
       <label>Gắn vào phần bài giảng (không bắt buộc)<select name="target" id="quiz-target"><option value="">Đề riêng của lớp</option></select></label>
       <label>Hạn nộp (giờ Việt Nam, không bắt buộc)<input name="deadline" type="datetime-local"></label>
@@ -81,8 +102,19 @@
       <div class="actions"><button type="button" id="preview-quiz">Kiểm tra và xem trước</button><button class="primary" id="publish-quiz" type="submit" disabled>Đăng kiểm tra nhanh</button></div>
       <div id="quiz-preview" aria-live="polite" class="quiz-preview" hidden></div>
      </form>
+     <form id="pdf-form" class="separator">
+      <h3>Giao đề PDF</h3>
+      <label>Tiêu đề<input name="title" maxlength="140" required></label>
+      <label>Liên kết tệp đề PDF trên Drive<input name="url" maxlength="420" required type="url"></label>
+      <label>Yêu cầu và cách nộp bài<textarea name="directions" maxlength="4000" rows="3" required></textarea></label>
+      <label>Hạn nộp (giờ Việt Nam)<input name="deadline" type="datetime-local"></label>
+      <p class="small">Chỉ dùng PDF đề bài, không đính kèm đáp án. Kiểm tra đủ trang và quyền mở tệp trước khi giao.</p>
+      <div class="actions"><button id="preview-pdf" type="button">Mở và xem trước đề PDF</button><button id="publish-pdf" class="primary" type="submit" disabled>Giao đề PDF</button></div>
+      <div id="pdf-preview" hidden></div>
+     </form>
     </details>
-    <div class="grid layout">
+    <section id="reports" class="card" hidden></section>
+    <div class="grid layout" id="unit-browser">
      <section class="card"><h2>Bài giảng và bài tập</h2><label>Tìm theo tiêu đề<input id="find" placeholder="Nhập tên bài"></label><div id="units"></div></section>
      <section id="content" class="card"><p>Chọn một bài để xem.</p></section>
     </div>

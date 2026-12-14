@@ -42,3 +42,23 @@ test('chỉ cho nộp đủ các câu, định dạng phiếu chấm không ch�
  assert.throws(()=>e.answerText(content.questions,k=>k==='q2'?'':a[k]));
  assert.throws(()=>e.answerText(content.questions,k=>k==='q0'?'Z':a[k]));
 });
+test('đề định kỳ 12-4-6 và giới hạn số lựa chọn/mệnh đề',()=>{
+ const src=JSON.parse(raw).questions;
+ const m=src[0], t={...src[1],statements:[...src[1].statements,...src[1].statements]}, s=src[2];
+ const q={questions:[...Array(12).fill(m),...Array(4).fill(t),...Array(6).fill(s)]};
+ assert.equal(e.quiz(JSON.stringify(q),'',true).content.questions.length,22);
+ assert.throws(()=>e.quiz(raw,'',true),/12 trắc nghiệm/);
+});
+test('đảo phần không đổi mã, đề gắn theo mã ổn định',()=>{
+ const parts=[{sid:'p1',title:'Hai',body:'B',link:''},{sid:'p0',title:'Một',body:'A',link:''}];
+ assert.equal(e.unpack(e.pack(e.orderedLesson('',parts))).sections[1].sid,'p0');
+ assert.deepEqual(e.unpack(e.pack(e.quiz(raw,'lesson:p0').content)).parent,{id:'lesson',sid:'p0'});
+ assert.throws(()=>e.orderedLesson('',[parts[0],parts[0]]));
+});
+test('PDF chỉ nhận đường dẫn tệp, CSV xử lý tên giả công thức, nhập danh sách không trùng UID',()=>{
+ assert.equal(e.unpack(e.pack(e.pdf('https://drive.google.com/file/d/abc/view','Nộp tệp.'))).type,'pdf');
+ assert.throws(()=>e.pdf('https://drive.google.com/drive/folders/abc','Nộp.'));
+ assert.match(e.csv([['  =1+1','Nguyễn "An"',9.5]]),/'  =1\+1.*Nguyễn ""An"".*9\.5/);
+ assert.deepEqual(e.rosterText('uid1\tNguyễn An\nuid2\tEm Hai').map(x=>x.uid),['uid1','uid2']);
+ assert.throws(()=>e.rosterText('uid1\tEm 1\nuid1\tEm 2'));
+});
