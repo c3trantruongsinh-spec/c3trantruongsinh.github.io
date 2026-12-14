@@ -5,6 +5,17 @@
 
 const discussionMedia = window.WebttsDiscussionMedia;
 
+// Legacy discussions and media use separate records. The image is never written to legacy content.
+async function scopedDiscussionMedia(meetingId, meeting) {
+    const uid=getCurrentUid();
+    const team=String(meeting?.teamId||'');
+    if(!uid||!/^[A-Za-z0-9_-]{1,100}$/.test(team))return '';
+    try {
+        const staff=(await db.ref('resourceLibraryStaff/'+uid).once('value')).val();
+        return staff?.active===true&&staff.teamId===team?'discussionMediaV1/'+team+'/'+meetingId:'';
+    } catch { return ''; }
+}
+
 function discussionDriveUrl(value) {
     try {
         const url = new URL(value);
@@ -34,9 +45,7 @@ function discussionSafeRich(raw, editing = false) {
         }
         if (orig.tagName === 'IMG') {
             const src = orig.getAttribute('src') || '';
-            const raster = discussionMedia.image(src);
-            if (raster && !editing) target.append(raster);
-            else if (/^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_/.%,-]+$/.test(src)) {
+            if (/^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_/.%,-]+$/.test(src)) {
                 const a=document.createElement('a');a.textContent='Mở ảnh đã đính kèm';a.href=src;
                 a.target='_blank';a.rel='noopener noreferrer';target.append(a);
             }
@@ -56,7 +65,7 @@ function discussionSafeRich(raw, editing = false) {
     return output.innerHTML;
 }
 
-function discussionControls(quill, host, existingImage = '') {
+function discussionControls(quill, host, existingImage = '', permitted = false) {
     const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';
     const label=document.createElement('label');label.textContent='Chọn ảnh hoặc dán vào ô ý kiến: ';label.append(input);
     const out=document.createElement('div');out.className='discussion-inline-image';
@@ -67,12 +76,14 @@ function discussionControls(quill, host, existingImage = '') {
     let current=discussionMedia.valid(existingImage)?existingImage:'', busy=false, version=0;
     const draw=()=>{out.replaceChildren();const img=discussionMedia.image(current,'Ảnh sẽ gửi');if(img)out.append(img);remove.hidden=!img;};
     const accept=async file=>{
+        if(!permitted){note.textContent='Chưa có quyền đính kèm ảnh trực tiếp trong tổ này. Có thể gắn ảnh bằng link Drive được cấp quyền.';return;}
         const turn=++version;busy=true;note.textContent='Đang nén ảnh…';
         try {const value=await discussionMedia.encode(file);if(turn===version){current=value;draw();note.textContent=defaults;}}
         catch(e){if(turn===version)note.textContent=e.message;}
         finally{if(turn===version)busy=false;input.value='';}
     };
     remove.onclick=()=>{version++;busy=false;current='';draw();note.textContent=defaults;};
+    input.disabled=!permitted;
     input.onchange=()=>{if(input.files[0])accept(input.files[0]);};
     // Do not let Quill paste HTML, auto-load remote images, or upload images outside Firebase.
     discussionMedia.pasteImage(quill.root,accept);
@@ -95,7 +106,7 @@ function discussionControls(quill, host, existingImage = '') {
     const replying=document.createElement('button');replying.type='button';replying.className='btn-secondary';replying.textContent='Hủy trả lời';replying.hidden=true;
     replying.onclick=()=>{quill.discussionReplyTo=null;replying.hidden=true;quill.root.setAttribute('data-placeholder','Nhập ý kiến…');};
     quill.discussionReplyButton=replying;
-    host.after(preview,replying,label,out,remove,note);note.textContent=defaults;draw();
+    host.after(preview,replying,label,out,remove,note);note.textContent=permitted?defaults:'Ảnh trực tiếp chỉ dành cho thành viên đã xác minh cùng tổ. Các thành viên khác có thể gắn link Drive.';draw();
 }
 /**
  * Render discussion section for a meeting
@@ -113,6 +124,13 @@ async function renderDiscussions(meetingId, contentId, container, readOnly = fal
                       || role === 'to_pho' || role === 'nhom_truong';
         const meeting = await getMeeting(meetingId);
         const isClosed = meeting && meeting.status === 'CLOSED';
+        const mediaPath=await scopedDiscussionMedia(meetingId,meeting);
+        let photos={};
+        if(mediaPath){
+            try { photos=(await db.ref(mediaPath).once('value')).val()||{}; } catch {}
+        }
+        for(const d of discussions)d.privateImage=photos[d.id]?.data||'';
+
         
         const threads = [];
         const replies = {};
@@ -199,7 +217,7 @@ async function renderDiscussions(meetingId, contentId, container, readOnly = fal
                 );
                 const editor=window._discussionQuills[editorKey];
                 const host=document.getElementById('discussionEditorContainer_'+inputKey);
-                if(editor&&host)discussionControls(editor,host);
+                if(editor&&host){editor.discussionMediaPath=mediaPath;discussionControls(editor,host,'',!!mediaPath);}
             }, 80);
         }
         
@@ -240,7 +258,7 @@ function renderDiscussionItem(discussion, replies, currentUid, isLeader, readOnl
             <div class="discussion-content" style="line-height:1.7;">${discussionSafeRich(discussion.content)}</div>
     `;
     
-    const picture = discussionMedia.image(discussion.image);
+    const picture = discussionMedia.image(discussion.privateImage);
     if(picture) html += '<div class="discussion-inline-image">'+picture.outerHTML+'</div>';
     if (discussion.attachments && Object.keys(discussion.attachments).length > 0) {
         html += `<div class="discussion-attachments">`;
@@ -358,10 +376,9 @@ async function submitDiscussion(meetingId, contentId, parentId = null) {
         await addDiscussion(meetingId, {
             contentId: contentId || null,
             content: htmlContent,
-            ...(image?{image}:{}),
             parentId: parentId,
             attachments: attachments
-        });
+        },image?{path:quill.discussionMediaPath,data:image}:null);
         
         showToast('Đã gửi ý kiến thành công!', 'success');
         
@@ -432,6 +449,11 @@ async function editDiscussion(meetingId, discussionId, contentId) {
     
     const currentContent = disc.content || '';
     const oldAttachments = disc.attachments || {};
+    const mediaPath=await scopedDiscussionMedia(meetingId,await getMeeting(meetingId));
+    let originalImage='';
+    if(mediaPath){
+        try {originalImage=(await db.ref(mediaPath+'/'+discussionId).once('value')).val()?.data||'';} catch {}
+    }
     
     const lockedLinks = Object.values(oldAttachments).map(att => ({
         url: att.url,
@@ -513,7 +535,8 @@ async function editDiscussion(meetingId, discussionId, contentId) {
                 });
                 
                 try {
-                    await updateDiscussion(meetingId, discussionId, { content: htmlContent, image: image||null });
+                    await updateDiscussion(meetingId, discussionId, { content: htmlContent },
+                        mediaPath&&image!==originalImage?{path:mediaPath,data:image}:null);
                     
                     for (const key of Object.keys(newAttachments)) {
                         await db.ref(`discussions/${meetingId}/${discussionId}/attachments/${key}`).set(newAttachments[key]);
@@ -543,7 +566,7 @@ async function editDiscussion(meetingId, discussionId, contentId) {
             { privateDiscussion: true }
         );
         if (window._activeEditDiscussionQuill) {
-            discussionControls(window._activeEditDiscussionQuill,document.getElementById('editDiscussionEditorContainer'),disc.image);
+            discussionControls(window._activeEditDiscussionQuill,document.getElementById('editDiscussionEditorContainer'),originalImage,!!mediaPath && disc.authorId===getCurrentUid());
             window._activeEditDiscussionQuill.focus();
         }
     }, 80);
@@ -573,6 +596,8 @@ function deleteDiscussionConfirm(meetingId, discussionId, contentId) {
         </div>`,
         async () => {
             try {
+                const mediaPath=await scopedDiscussionMedia(meetingId,await getMeeting(meetingId));
+                if(mediaPath)await db.ref(mediaPath+'/'+discussionId).remove().catch(()=>{});
                 await removeDiscussion(meetingId, discussionId);
                 showToast('🗑️ Đã xóa ý kiến thành công!', 'success', 3000);
                 

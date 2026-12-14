@@ -280,7 +280,7 @@ async function getDiscussions(meetingId, contentId = null) {
  * @param {Object} discussionData
  * @returns {Promise<string>} Discussion ID
  */
-async function addDiscussion(meetingId, discussionData) {
+async function addDiscussion(meetingId, discussionData, media = null) {
     const uid = getCurrentUid();
     if (!uid) throw new Error('Chưa đăng nhập');
     
@@ -305,7 +305,12 @@ async function addDiscussion(meetingId, discussionData) {
         attachments: discussionData.attachments || {}
     };
     
-    await discRef.set(data);
+    if (media?.path && media.data) {
+        await db.ref().update({
+            ['discussions/'+meetingId+'/'+discId]:data,
+            [media.path+'/'+discId]:{by:uid,data:media.data}
+        });
+    } else await discRef.set(data);
     
     try {
         await db.ref(`meetings/${meetingId}/discussionCount`).transaction(function(currentCount) {
@@ -344,7 +349,7 @@ async function addDiscussion(meetingId, discussionData) {
  * @param {string} discussionId
  * @param {Object} updates
  */
-async function updateDiscussion(meetingId, discussionId, updates) {
+async function updateDiscussion(meetingId, discussionId, updates, media = null) {
     const uid = getCurrentUid();
     if (!uid) throw new Error('Chưa đăng nhập');
     
@@ -368,11 +373,13 @@ async function updateDiscussion(meetingId, discussionId, updates) {
         });
     }
     
-    await db.ref(`discussions/${meetingId}/${discussionId}`).update({
-        ...updates,
-        status: 'EDITED',
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-    });
+    const value = {...updates,status:'EDITED',updatedAt:firebase.database.ServerValue.TIMESTAMP};
+    const base='discussions/'+meetingId+'/'+discussionId;
+    if(media?.path){
+        const patch=Object.fromEntries(Object.entries(value).map(([k,v])=>[base+'/'+k,v]));
+        patch[media.path+'/'+discussionId]=media.data?{by:uid,data:media.data}:null;
+        await db.ref().update(patch);
+    } else await db.ref(base).update(value);
 }
 /**
  * Xóa một ý kiến thảo luận

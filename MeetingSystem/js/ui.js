@@ -1309,7 +1309,7 @@ function initQuillEditor(selector, initialContent, placeholder, options = {}) {
                     }
                 }
             },
-            imageResize: {
+            ...(!options.privateDiscussion && window._imageResizeRegistered ? {imageResize: {
                 modules: ['Resize', 'DisplaySize'],
                 displaySize: true,
                 styleSelection: true,
@@ -1321,7 +1321,7 @@ function initQuillEditor(selector, initialContent, placeholder, options = {}) {
                     height: '14px',
                     borderRadius: '3px'
                 }
-            }
+            }} : {})
         }
     });
     
