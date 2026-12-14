@@ -124,6 +124,143 @@
   const name=text(f,'name'); if (!name) throw new Error('Nhập họ tên hiển thị của thành viên đã xác minh.');
   await member.set({role,name}); message('Đã cấp quyền. Thành viên tải lại trang để thấy lớp.');
  });
+ const edu=window.WebttsLearningContent;
+ const formatted = (tag,t,cls) => {
+  const el=node(tag,t,cls);
+  try { window.renderMathInElement?.(el,{delimiters:[
+   {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+   {left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}
+  ],throwOnError:false,trust:false,maxExpand:150,maxSize:20}); } catch { /* readable source if unavailable */ }
+  return el;
+ };
+ const advanced=$('advanced-teach'), sectionsForm=$('sections-form'), quizForm=$('quiz-form');
+ const sectionFields=$('section-fields'), target=$('quiz-target'), quizPreview=$('quiz-preview'), quizFile=$('quiz-file');
+ let prepared=null, importVersion=0;
+ function clearPreview() {
+  ++importVersion; prepared=null; quizPreview.hidden=true; quizPreview.replaceChildren(); $('publish-quiz').disabled=true;
+ }
+ function addSection() {
+  if(sectionFields.children.length>=12) {message('Tối đa 12 phần cho một bài giảng.',true);return;}
+  const group=node('fieldset',null,'lesson-editor');
+  const title=node('legend','Phần '+(sectionFields.children.length+1)), remove=btn('Bỏ phần này');
+  remove.type='button';
+  remove.onclick=()=>{
+   if(sectionFields.children.length===1) {message('Giữ ít nhất một phần bài giảng.',true);return;}
+   group.remove();
+   [...sectionFields.children].forEach((f,i)=>{f.querySelector('legend').textContent='Phần '+(i+1);});
+  };
+  group.append(title,formField('input','Tên phần','part-title',{required:true,maxLength:140}),
+   formField('textarea','Nội dung (có thể gõ công thức LaTeX)','part-body',{required:true,maxLength:4200,rows:3}),
+   formField('input','Liên kết Drive/Docs của phần (không bắt buộc)','part-link',{type:'url',maxLength:420}),remove);
+  sectionFields.append(group);
+ }
+ function requireTeacher() {
+  if(!edu||!user||!current||profile.role!=='teacher')throw new Error('Chỉ giáo viên được phân công lớp này mới đăng được.');
+  return {cid:current, uid:user.uid, version:selVersion};
+ }
+ function requireSameClass(ctx) {
+  if(ctx.uid!==user?.uid||ctx.cid!==current||ctx.version!==selVersion)throw new Error('Đã đổi lớp hoặc tài khoản. Vui lòng kiểm tra lại trước khi đăng.');
+ }
+ async function addContent(ctx, title, body, kind, deadline=0) {
+  requireSameClass(ctx);
+  if(!title||title.length>140)throw new Error('Nhập tiêu đề từ 1 đến 140 ký tự.');
+  await db.ref('units/'+ctx.cid).push().set({title,body:edu.pack(body),kind,link:'',deadline,by:ctx.uid,createdAt:ts()});
+ }
+ if (edu) {
+  addSection();
+  $('add-section').onclick=addSection;
+  quizForm.addEventListener('input',clearPreview);
+  quizForm.addEventListener('change',clearPreview);
+  $('preview-quiz').onclick=()=>run(null,async()=>{
+   const ctx=requireTeacher(); clearPreview(); const ticket=importVersion;
+   const pasted=text(quizForm,'json'), file=quizFile.files[0];
+   if(file&&pasted)throw new Error('Chỉ chọn một cách: tệp JSON hoặc dán JSON.');
+   if(file&&file.size>750000)throw new Error('Tệp JSON quá lớn.');
+   const imported=edu.quiz(pasted||(file?await file.text():''),target.value);
+   if(ticket!==importVersion)return;
+   requireSameClass(ctx);
+   const title=text(quizForm,'title')||imported.title;
+   if(!title)throw new Error('Nhập tiêu đề đề.');
+   edu.pack(imported.content);
+   const deadlineRaw=text(quizForm,'deadline'), deadline=deadlineRaw?Date.parse(deadlineRaw+':00+07:00'):0;
+   if(!Number.isFinite(deadline)||(deadline>0&&deadline<=Date.now()))throw new Error('Hạn nộp phải là một thời điểm trong tương lai.');
+   prepared={ctx,title,content:imported.content,deadline};
+   quizPreview.replaceChildren(node('strong',title+' · '+imported.content.questions.length+' câu'),
+    ...questionBlocks(imported.content.questions,false));
+   quizPreview.hidden=false; $('publish-quiz').disabled=false; message('Đề đã được kiểm tra. Xem trước rồi mới đăng.');
+  });
+  bind('sections-form',async f=>{
+   const ctx=requireTeacher();
+   const read=(box,n)=>String(box.querySelector('[name="'+n+'"]').value).trim();
+   const content=edu.lesson(text(f,'intro'),[...sectionFields.children].map(box=>({
+    title:read(box,'part-title'),body:read(box,'part-body'),link:read(box,'part-link')
+   })));
+   await addContent(ctx,text(f,'title'),content,'lesson');
+   if(ctx.cid===current&&ctx.uid===user?.uid) {
+    f.reset(); sectionFields.replaceChildren(); addSection();
+    await refreshUnits(ctx.cid); message('Đã đăng bài giảng nhiều phần.');
+   }
+  });
+  quizForm.addEventListener('submit',async event=>{
+   event.preventDefault(); const f=event.currentTarget;
+   await run(f,async()=>{
+   if(!prepared)throw new Error('Xem trước đề trước khi đăng.');
+   const {ctx,title,content,deadline}=prepared;
+   await addContent(ctx,title,content,'assignment',deadline);
+   if(ctx.cid===current&&ctx.uid===user?.uid) {
+    f.reset(); clearPreview(); await refreshUnits(ctx.cid); message('Đã đăng kiểm tra nhanh. Đáp án không được công bố.');
+   }
+   });
+   $('publish-quiz').disabled=!prepared;
+  });
+ }
+ function questionBlocks(questions, interactive) {
+  const selector=(id,items)=> {
+   const sel=node('select'); sel.name=id; sel.required=true; sel.append(node('option','Chọn câu trả lời'));
+   sel.firstChild.value='';
+   for (const answer of items) {const o=node('option',answer);o.value=answer;sel.append(o);}
+   return sel;
+  };
+  return questions.map((q,i)=>{
+   const box=node('fieldset',null,'quiz-question');
+   box.append(node('legend','Câu '+(i+1)),formatted('p',q.text,'content-body'));
+   if(q.image)box.append(link(q.image,'Mở hình của câu hỏi ↗'));
+   if(q.kind==='choice') {
+    for(const [j,option] of q.choices.entries()){
+     const a=String.fromCharCode(65+j), l=node('label',null,'quiz-option');
+     if(interactive){const el=node('input');el.type='radio';el.name='q'+i;el.value=a;el.required=true;l.append(el);}
+     l.append(formatted('span',a+'. '+option));box.append(l);
+    }
+   } else if(q.kind==='tf') {
+    for(const [j,statement] of (q.choices??['Chọn Đúng hoặc Sai']).entries()){
+     const l=node('label',null,'quiz-option');
+     l.append(formatted('span',(q.choices?String.fromCharCode(97+j)+') ':'')+statement));
+     if(interactive)l.append(selector('q'+i+'_'+j,['Đúng','Sai']));box.append(l);
+    }
+   } else if(interactive) {
+    box.append(formField(q.kind==='essay'?'textarea':'input','Trả lời','q'+i,
+     {required:true,maxLength:q.kind==='essay'?4000:650,...(q.kind==='essay'?{rows:3}:{type:'text'})}));
+   } else box.append(node('p',q.kind==='essay'?'Tự luận':'Trả lời ngắn','small'));
+   return box;
+  });
+ }
+ function renderLesson(wrap,id,title,data) {
+  const head=node('h2',title);
+  wrap.replaceChildren(head);
+  if(data.intro)wrap.append(formatted('p',data.intro,'content-body'));
+  for(const [i,sec] of data.sections.entries()){
+   const part=node('details',null,'lesson-part'); part.open=i===0;
+   part.append(node('summary',(i+1)+'. '+sec.title),formatted('p',sec.body,'content-body'));
+   if(sec.link)part.append(link(sec.link,'Mở học liệu của phần ↗'));
+   for(const [qid,u] of modules) {
+    const parent=u.learning?.parent;
+    if(parent?.id!==id||parent.part!==i)continue;
+    const b=btn('Kiểm tra nhanh: '+u.title,'entry'); b.type='button';
+    b.onclick=()=>run(null,()=>openUnit(qid,u)); part.append(b);
+   }
+   wrap.append(part);
+  }
+ }
  const unitForm=$('unit-form');
  unitForm.elements.kind.addEventListener('change',()=>{$('deadline').hidden=unitForm.elements.kind.value!=='assignment';});
  bind('unit-form',async f=>{
@@ -140,6 +277,8 @@
   const ver=++selVersion; if(!assignments[id]) return;
   current=id; profile=assignments[id]; modules=[]; openId='';
   $('classroom').hidden=false; $('teach').hidden=profile.role!=='teacher';
+  advanced.hidden=!edu||profile.role!=='teacher'; quizForm.reset(); clearPreview();
+  if(edu){ sectionsForm.reset(); sectionFields.replaceChildren(); addSection(); }
   $('class-heading').replaceChildren(node('h2',profile.title+' · '+profile.year));
   $('units').replaceChildren(node('p','Đang tải bài…')); $('content').replaceChildren(node('p','Chọn một bài để xem.'));
   $('find').value=''; await refreshUnits(id);
@@ -148,14 +287,20 @@
  async function refreshUnits(cid){
   const obj=(await db.ref('units/'+cid).orderByChild('createdAt').limitToLast(100).get()).val();
   if(cid!==current) return;
-  modules=Object.entries(obj||{}).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+  modules=Object.entries(obj||{}).map(([key,u])=>[key,{...u,learning:edu?.unpack(u.body)}]).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+  const selected=target.value;
+  target.replaceChildren(new Option('Đề riêng của lớp',''));
+  for(const [id,u] of modules)if(u.learning?.type==='sections')for(const [i,sec] of u.learning.sections.entries())
+   target.add(new Option(u.title+' → '+sec.title,id+':'+i));
+  if([...target.options].some(o=>o.value===selected))target.value=selected;
   renderList();
  }
  $('find').addEventListener('input',renderList);
  function renderList(){
   const matches=modules.filter(([,u])=>fold(u.title).includes(fold($('find').value.trim())));
   $('units').replaceChildren(...matches.map(([id,u])=>{
-   const b=btn((u.kind==='lesson'?'Bài giảng: ':'Bài tập: ')+u.title,'entry');
+   const label=u.learning?.type==='quiz'?'Kiểm tra nhanh: ':u.learning?.type==='sections'?'Bài nhiều phần: ':u.kind==='lesson'?'Bài giảng: ':'Bài tập: ';
+   const b=btn(label+u.title,'entry');
    if(id===openId)b.setAttribute('aria-current','true');
    b.onclick=()=>run(null,()=>openUnit(id,u)); return b;
   }));
@@ -165,7 +310,12 @@
   const cid=current, ver=++selVersion, displayName=profile.name; openId=id; renderList();
   const wrap=$('content'), teacher=profile.role==='teacher', uid=user.uid;
   const p='discussion/'+cid+'/'+id, sub='submissions/'+cid+'/'+id, rev='reviews/'+cid+'/'+id;
-  wrap.replaceChildren(node('h2',u.title),node('p',u.body,'content-body'),link(u.link,'Mở tài liệu Google Drive ↗'));
+  const learning=u.learning, questions=learning?.type==='quiz'?learning.questions:null;
+  if(learning?.type==='sections')renderLesson(wrap,id,u.title,learning);
+  else if(questions){
+   wrap.replaceChildren(node('h2',u.title),node('p',questions.length+' câu · Nộp một lần · Giáo viên chấm và phản hồi riêng.','small'));
+   if(teacher)wrap.append(...questionBlocks(questions,false));
+  } else wrap.replaceChildren(node('h2',u.title),node('p',u.body,'content-body'),link(u.link,'Mở tài liệu Google Drive ↗'));
   if(u.kind==='assignment') wrap.append(node('p','Hạn nộp: '+time(u.deadline),'small'));
   const work=node('div',null,'separator'), discussion=node('div',null,'separator');
   if(u.kind==='assignment') {wrap.append(work); work.append(node('p','Đang đọc tình trạng bài nộp…'));}
@@ -196,11 +346,15 @@
     }
     work.replaceChildren(node('h3','Nộp bài'));
     if(u.deadline>0 && Date.now()>u.deadline){work.append(node('p','Bài đã hết hạn nộp.'));return;}
-    const f=node('form');f.append(formField('textarea','Bài làm (hoặc điền liên kết bên dưới)','text',{maxLength:12000,rows:4}),
+    const f=node('form');
+    if(questions)f.append(...questionBlocks(questions,true),node('p','Kiểm tra lại các câu trả lời trước khi nộp. Bài đã nộp không sửa được.','small'),btn('Nộp kiểm tra nhanh','primary'));
+    else f.append(formField('textarea','Bài làm (hoặc điền liên kết bên dưới)','text',{maxLength:12000,rows:4}),
      formField('input','Liên kết bài làm Google Drive (nếu có)','link',{type:'url',maxLength:420}), node('p','Chỉ nộp một lần. Hãy kiểm tra giáo viên có quyền mở tệp.','small'),btn('Nộp bài','primary'));
     f.onsubmit=e=>{e.preventDefault();run(f,async()=>{
      if(ver!==selVersion)return;
-     const answer=text(f,'text'), url=drive(text(f,'link'));
+     const values=new FormData(f);
+     const answer=questions?edu.answerText(questions,n=>values.get(n)):text(f,'text');
+     const url=questions?'':drive(text(f,'link'));
      if(!answer && !url)throw new Error('Nhập bài làm hoặc liên kết trước khi nộp.');
      const stamp=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
      try {await db.ref(sub+'/'+uid).set({name:displayName,text:answer,link:url,receipt:stamp,at:ts()});}

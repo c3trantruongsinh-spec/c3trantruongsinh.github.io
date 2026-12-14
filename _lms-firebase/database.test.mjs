@@ -83,3 +83,23 @@ test('discussion verifies author and class; closing class and removing membershi
  await assertSucceeds(rm('admin','roleByUser/student1/A'));
  await assertFails(snap('student1','reviews/A/a1/student1'));
 });
+
+test('structured lessons and quick quizzes retain existing class and submission rules',async()=>{
+ const {default:edu}=await import('../lop-hoc-so/learning-content.js');
+ const raw=readFileSync(new URL('./examples/kiem-tra-nhanh-mau.json',import.meta.url),'utf8');
+ const parts=edu.pack(edu.lesson('Mở bài',[{title:'Lý thuyết',body:'Hàm số',link:''},{title:'Bài tập',body:'Tính x',link:''}]));
+ const q=edu.quiz(raw,'multi:1').content;
+ const body=edu.pack(q);
+ assert.ok(!/"answer"|"key"|"explanation"/.test(body));
+ await assertSucceeds(put('teacher','units/A/multi',{...base,kind:'lesson',body:parts,link:'',createdAt:serverTimestamp()}));
+ await assertSucceeds(put('teacher','units/A/quick',{...base,body,link:'',createdAt:serverTimestamp()}));
+ await assertFails(put('student2','units/A/otherquiz',{...base,by:'student2',body,createdAt:serverTimestamp()}));
+ assert.equal(edu.unpack((await assertSucceeds(snap('student2','units/A/multi'))).val().body).sections.length,2);
+ await assertFails(snap('other','units/A/quick'));
+ await assertFails(put('student2','submissions/A/multi/student2',attempt('Em Hai')));
+ await assertSucceeds(put('student2','submissions/A/quick/student2',{...attempt('Em Hai'),text:'Câu 1: C'}));
+ await assertFails(put('student2','submissions/A/quick/student2',attempt('Em Hai')));
+ await assertFails(snap('student1','submissions/A/quick/student2'));
+ await assertSucceeds(put('teacher','reviews/A/quick/student2',{score:9,note:'Khá',by:'teacher',at:serverTimestamp()}));
+ assert.equal((await assertSucceeds(snap('student2','reviews/A/quick/student2'))).val().score,9);
+});

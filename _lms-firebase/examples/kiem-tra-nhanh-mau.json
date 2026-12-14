@@ -1,0 +1,9 @@
+{
+  "title": "Kiểm tra nhanh: Hàm số bậc nhất",
+  "questions": [
+    {"id":"c1","type":"single","content":"Với $y=2x+1$, giá trị của $y$ khi $x=3$ là bao nhiêu?","options":[{"key":"A","content":"$5$"},{"key":"B","content":"$6$"},{"key":"C","content":"$7$"},{"key":"D","content":"$8$"}],"answer":"C"},
+    {"id":"c2","type":"true_false","content":"Xét hàm số $y=2x+1$.","statements":[{"content":"Hệ số góc bằng $2$.","answer":true},{"content":"Đồ thị đi qua gốc tọa độ.","answer":false}]},
+    {"id":"c3","kind":"short","text":"Tìm $x$ khi $2x+1=9$.","key":"4"},
+    {"id":"c4","kind":"essay","text":"Giải thích vì sao hàm số $y=2x+1$ đồng biến."}
+  ]
+}

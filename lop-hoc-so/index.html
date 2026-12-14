@@ -4,11 +4,15 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
  <title>Lớp học số | THCS và THPT Trần Trường Sinh</title>
- <link rel="stylesheet" href="style.css?v=1">
+ <link rel="stylesheet" href="style.css?v=2">
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
  <script defer src="https://www.gstatic.com/firebasejs/12.6.0/firebase-database-compat.js"></script>
- <script defer src="app.js?v=1"></script>
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+ <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+ <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+ <script defer src="learning-content.js?v=1"></script>
+ <script defer src="app.js?v=2"></script>
 </head>
 <body>
  <header><div class="wrap nav"><a href="../">‹ Trang chủ trường</a><button id="logout" hidden>Đăng xuất</button></div></header>
@@ -55,6 +59,27 @@
       <label id="deadline" hidden>Hạn nộp (giờ Việt Nam, không bắt buộc)<input name="deadline" type="datetime-local"></label>
       <p class="small">Nội dung xuất hiện ngay khi đăng. Kiểm tra tên lớp, hạn nộp và quyền mở tệp trước khi đăng.</p>
       <button class="primary">Đăng vào lớp</button>
+     </form>
+    </details>
+    <details id="advanced-teach" class="card" hidden>
+     <summary>Bài giảng nhiều phần và kiểm tra nhanh</summary>
+     <form id="sections-form">
+      <h3>Bài giảng nhiều phần</h3>
+      <label>Tiêu đề bài giảng<input name="title" required maxlength="140"></label>
+      <label>Giới thiệu (không bắt buộc)<textarea name="intro" maxlength="1200" rows="2"></textarea></label>
+      <div id="section-fields"></div>
+      <div class="actions"><button id="add-section" type="button">+ Thêm phần</button><button class="primary" type="submit">Đăng bài nhiều phần</button></div>
+     </form>
+     <form id="quiz-form" class="separator">
+      <h3>Kiểm tra nhanh từ tệp JSON</h3>
+      <label>Tiêu đề (có thể để trống để lấy tên từ tệp)<input name="title" maxlength="140"></label>
+      <label>Gắn vào phần bài giảng (không bắt buộc)<select name="target" id="quiz-target"><option value="">Đề riêng của lớp</option></select></label>
+      <label>Hạn nộp (giờ Việt Nam, không bắt buộc)<input name="deadline" type="datetime-local"></label>
+      <label>Tệp đề JSON<input type="file" id="quiz-file" accept=".json,application/json"></label>
+      <label>Hoặc dán JSON<textarea name="json" maxlength="250000" rows="5" spellcheck="false"></textarea></label>
+      <p class="small">Chỉ đăng câu hỏi; đáp án và lời giải trong tệp không được đưa lên lớp. Nộp một lần, giáo viên chấm thủ công. Nếu đề có hình, dùng liên kết Drive cho hình và cấp quyền xem cho lớp.</p>
+      <div class="actions"><button type="button" id="preview-quiz">Kiểm tra và xem trước</button><button class="primary" id="publish-quiz" type="submit" disabled>Đăng kiểm tra nhanh</button></div>
+      <div id="quiz-preview" aria-live="polite" class="quiz-preview" hidden></div>
      </form>
     </details>
     <div class="grid layout">
