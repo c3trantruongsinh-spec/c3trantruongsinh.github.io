@@ -206,7 +206,6 @@ async function renderDiscussions(meetingId, contentId, container, readOnly = fal
         
         // ==== Khởi tạo Quill cho form input ====
         if (!readOnly && uid && !isClosed) {
-            setTimeout(function() {
                 const editorKey = `discussion_${inputKey}`;
                 window._discussionQuills = window._discussionQuills || {};
                 window._discussionQuills[editorKey] = initQuillEditor(
@@ -218,7 +217,6 @@ async function renderDiscussions(meetingId, contentId, container, readOnly = fal
                 const editor=window._discussionQuills[editorKey];
                 const host=document.getElementById('discussionEditorContainer_'+inputKey);
                 if(editor&&host){editor.discussionMediaPath=mediaPath;discussionControls(editor,host,'',!!mediaPath);}
-            }, 80);
         }
         
     } catch (error) {
@@ -344,14 +342,12 @@ async function submitDiscussion(meetingId, contentId, parentId = null) {
         return;
     }
     
-    const htmlContent = quill.root.innerHTML;
-    const plainText = quill.getText().trim();
-    
-    if (!plainText) {
-        showToast('Vui lòng nhập nội dung', 'warning');
-        return;
-    }
-    
+    if (quill.discussionSending) return;
+    let image;
+    try { image=quill.discussionImage(); } catch(e) { showToast(e.message,'warning'); return; }
+    const htmlContent = discussionSafeRich(quill.root.innerHTML,true);
+    const plainText = quill.getText().trim() || quill.root.querySelector('.ql-formula');
+    if(htmlContent.length>16000){showToast('Ý kiến quá dài, vui lòng rút gọn.','warning');return;}
     const formKey = `disc_${inputKey}`;
     const pendingInput = document.getElementById('attachUrl_'+formKey);
     if(pendingInput?.value.trim() && !addAttachmentTagFromInput(formKey))return;
@@ -372,6 +368,7 @@ async function submitDiscussion(meetingId, contentId, parentId = null) {
         };
     });
     
+    quill.discussionSending=true;
     try {
         await addDiscussion(meetingId, {
             contentId: contentId || null,
@@ -405,7 +402,7 @@ async function submitDiscussion(meetingId, contentId, parentId = null) {
     } catch (error) {
         console.error('Error submitting discussion:', error);
         showToast('Lỗi gửi ý kiến: ' + error.message, 'error');
-    }
+    } finally { quill.discussionSending=false; }
 }
 
 /**
