@@ -139,3 +139,22 @@ test('V3 optional lesson editing, roster access, part replies and teacher pins r
  await assertFails(snap('other',pin));
  await assertSucceeds(rm('teacher',pin+'/m1'));
 });
+
+test('discussion media is bounded and readable only by members of the same class',async()=>{
+ const base={by:'student2',name:'Em Hai',text:'',at:serverTimestamp()};
+ const pic='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+ const f='https://drive.google.com/file/d/fixture/view';
+ for(const [path,extra] of [['discussion/A/a1',{}],['partPostsV3/A/structured/p0',{link:'',replyTo:''}]]){
+  await assertSucceeds(put('student2',path+'/photo',{...base,...extra,image:pic}));
+  await assertSucceeds(put('student2',path+'/document',{...base,...extra,link:f}));
+  await assertFails(put('student2',path+'/empty',{...base,...extra}));
+  await assertFails(put('student2',path+'/big',{...base,...extra,image:pic.replace('==','A'.repeat(65536))}));
+  await assertFails(put('student2',path+'/vector',{...base,...extra,image:'data:image/svg+xml;base64,PHN2Zz4='}));
+  await assertFails(put('student2',path+'/away',{...base,...extra,image:'https://example.com/photo.jpg'}));
+  await assertFails(put('student2',path+'/link',{...base,...extra,link:'https://example.com/file.pdf'}));
+  await assertFails(put('student2',path+'/overwrite',{...base,...extra,by:'teacher',image:pic}));
+  assert.equal((await assertSucceeds(snap('teacher',path+'/photo'))).val().image,pic);
+  await assertFails(snap('guest',path+'/photo'));
+  await assertFails(snap('other',path+'/photo'));
+ }
+});

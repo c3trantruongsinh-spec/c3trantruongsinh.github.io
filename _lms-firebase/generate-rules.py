@@ -60,4 +60,14 @@ R["partPinsV3"]={"$cid":{"$unit":{"$part":{
  "$post":{".write":f"{visible} && ({T}) && $post.matches({ID}) && {part}.child($post).child('replyTo').val() === ''",
           ".validate":"newData.val() === true"}
 }}}}
+# Discussion media: optional raster only; existing membership/read/write guards stay intact.
+IMAGE = r"newData.isString() && newData.val().length <= 65536 && newData.val().matches(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+\/]+={0,2}$/)"
+general=R["discussion"]["$cid"]["$unit"]["$post"]
+general["text"][".validate"]=text(0,1500)
+general[".validate"]+=" && (newData.child('text').val().length > 0 || newData.child('link').exists() || newData.child('image').exists())"
+general["link"]={".validate":LINK+" && newData.val().length > 0"}
+general["image"]={".validate":IMAGE}
+partpost=R["partPostsV3"]["$cid"]["$unit"]["$part"]["$post"]
+partpost["image"]={".validate":IMAGE}
+partpost[".validate"]=partpost[".validate"].replace("newData.child('link').val().length > 0)", "newData.child('link').val().length > 0 || newData.child('image').exists())")
 Path(__file__).with_name('database.rules.json').write_text(json.dumps({'rules':R},indent=2,ensure_ascii=False)+'\n')
