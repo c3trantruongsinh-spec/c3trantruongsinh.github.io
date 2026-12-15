@@ -256,8 +256,8 @@ async function getDiscussions(meetingId, contentId = null) {
         if (!data) return [];
         
         let discussions = Object.keys(data).map(key => ({
-            id: key,
-            ...data[key]
+            ...data[key],
+            id: key
         }));
         
         if (contentId) {

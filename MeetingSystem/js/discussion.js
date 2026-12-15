@@ -4,6 +4,7 @@
 // ============================================================
 
 const discussionMedia = window.WebttsDiscussionMedia;
+const isDiscussionKey = value => typeof value==='string' && /^[A-Za-z0-9_-]{1,100}$/.test(value);
 
 // Legacy discussions and media use separate records. The image is never written to legacy content.
 async function scopedDiscussionMedia(meetingId, meeting) {
@@ -117,7 +118,8 @@ function discussionControls(quill, host, existingImage = '', permitted = false) 
  */
 async function renderDiscussions(meetingId, contentId, container, readOnly = false) {
     try {
-        const discussions = await getDiscussions(meetingId, contentId);
+        if(!isDiscussionKey(meetingId)||(contentId&&!isDiscussionKey(contentId)))throw Error('Mã cuộc họp hoặc nội dung không hợp lệ.');
+        const discussions = (await getDiscussions(meetingId, contentId)).filter(d=>isDiscussionKey(d.id)&&(!d.contentId||isDiscussionKey(d.contentId)));
         const uid = getCurrentUid();
         const role = await getCurrentUserRole();
         const isLeader = role === 'truong_to' || role === 'admin' 
@@ -248,7 +250,7 @@ function renderDiscussionItem(discussion, replies, currentUid, isLeader, readOnl
     let html = `
         <div class="discussion-item" id="disc_${discussion.id}">
             <div class="discussion-author">
-                <span class="avatar">${(discussion.authorName || 'U').charAt(0).toUpperCase()}</span>
+                <span class="avatar">${escapeHtml(String(discussion.authorName || 'U').charAt(0).toUpperCase())}</span>
                 <span>${escapeHtml(discussion.authorName || 'Người dùng')}</span>
                 <span class="discussion-time">${time}</span>
                 ${isEdited ? `<span style="font-size:12px;color:var(--gray-400);margin-left:4px;">✏️ Đã sửa</span>` : ''}
