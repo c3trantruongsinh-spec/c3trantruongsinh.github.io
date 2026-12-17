@@ -47,8 +47,9 @@
       .discussion-form input[type=file],.form-group input[type=file]{max-width:100%;margin:.3rem 0}
       .discussion-privacy{font-size:.85rem;color:#38546c}
     </style>
+    <link rel="stylesheet" href="../shared/learning-workspace.css?v=1">
 </head>
-<body>
+<body class="tts-workspace tts-staff-workspace">
     
     <!-- Loading overlay -->
     <div id="loadingOverlay" class="loading-overlay">
@@ -68,7 +69,8 @@
                 </div>
             </div>
             
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Điều hướng sinh hoạt chuyên môn">
+                <div class="ws-nav-group">Sinh hoạt chuyên môn</div>
                 <a href="#" class="nav-item active" data-page="dashboard">
                     <i class="fas fa-chart-pie"></i>
                     <span>Tổng quan</span>
@@ -85,6 +87,7 @@
                     <i class="fas fa-archive"></i>
                     <span>Tra cứu cuộc họp</span>
                 </a>
+                <div class="ws-nav-group">Dạy học số</div>
                 <a href="?page=hoc-lieu" class="nav-item" data-page="hoc-lieu">
                     <i class="fas fa-book-open" aria-hidden="true"></i>
                     <span>Kho học liệu</span>
@@ -93,6 +96,7 @@
                     <i class="fas fa-chalkboard" aria-hidden="true"></i>
                     <span>Lớp học số</span>
                 </a>
+                <div class="ws-nav-group">Công cụ nhà trường</div>
                 <a href="#" class="nav-item" id="accountAdminEntry" data-page="account-admin" hidden>
                     <i class="fas fa-user-shield" aria-hidden="true"></i>
                     <span>Quản trị tài khoản</span>
@@ -118,7 +122,7 @@
         <main class="main-content">
             <!-- Top Bar — Logo + School Name + Page Title + Date -->
             <header class="top-bar">
-                <button id="toggleSidebar" class="btn-toggle-sidebar">
+                <button id="toggleSidebar" class="btn-toggle-sidebar" type="button" aria-label="Mở hoặc đóng menu" aria-controls="sidebar">
                     <i class="fas fa-bars"></i>
                 </button>
 
@@ -240,7 +244,7 @@
     <script src="js/database.js?v=discussion2"></script>
     <script src="../school-sync.js?v=2"></script>
     <script src="js/resource-library.config.js?v=1"></script>
-    <script src="js/resource-library.js?v=3"></script>
+    <script src="js/resource-library.js?v=4"></script>
     <script src="account-admin/config.js?v=1"></script>
     <script src="account-admin/ui.js?v=1"></script>
     <script src="lop-hoc-so/workspace.js?v=1"></script>

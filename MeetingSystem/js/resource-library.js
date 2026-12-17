@@ -144,7 +144,7 @@
     const section = node('section','','tts-library');
     section.setAttribute('aria-label','Kho học liệu');
     section.innerHTML = `
-      <header><div><h2>Kho học liệu dùng chung</h2><p>Tìm theo từ khóa, tổ, tác giả và định dạng.</p></div>
+      <header class="ws-hero"><div><span class="ws-kicker">Tài nguyên dạy học</span><h2>Kho học liệu dùng chung</h2><p>Tìm bài giảng, đề kiểm tra và tài liệu theo môn, khối hoặc tổ.</p></div>
         <a href="../van-ban/" target="_blank" rel="noopener noreferrer">Tra cứu văn bản ↗</a></header>
       <details class="rl-panel" data-post-panel hidden>
         <summary><strong>Đăng học liệu</strong></summary>
@@ -162,8 +162,11 @@
         </form>
       </details>
       <p role="status" class="rl-feedback" data-post-status></p>
-      <div class="rl-panel rl-filters">
-        <label class="rl-search">Tìm học liệu<input type="search" placeholder="Ví dụ: he thuc luong" maxlength="100"></label>
+      <div class="rl-panel ws-search-panel">
+        <label class="rl-search">Tìm học liệu<input type="search" placeholder="Ví dụ: hệ thức lượng" maxlength="100"></label>
+        <details class="ws-library-filters">
+          <summary>Lọc theo danh mục</summary>
+          <div class="rl-filters">
         <label>Tổ chuyên môn<select data-filter="team"></select></label>
         <label>Tác giả<select data-filter="author"></select></label>
         <label>Định dạng<select data-filter="format"></select></label>
@@ -172,6 +175,8 @@
         <label>Loại học liệu<select data-filter="kind"></select></label>
         <label data-year-box hidden>Năm học<select data-year></select></label>
         <label data-confirm-box hidden>Xác nhận<select data-confirm-filter><option value="">Tất cả trạng thái</option><option value="yes">Đã xác nhận</option><option value="no">Chưa xác nhận</option></select></label>
+          </div>
+        </details>
       </div>
       <div class="rl-tools"><p role="status" data-status>Đang tải danh mục…</p><div class="rl-actions">
         <label>Sắp xếp<select data-sort><option value="recent">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="title">Tiêu đề A–Z</option><option value="author">Tác giả A–Z</option></select></label>
