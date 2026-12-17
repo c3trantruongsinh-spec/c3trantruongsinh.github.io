@@ -14,11 +14,12 @@
  <script defer src="learning-content.js?v=2"></script>
  <script defer src="../shared/discussion-media.js?v=1"></script>
  <script defer src="app.js?v=4"></script>
+ <link rel="stylesheet" href="../shared/learning-workspace.css?v=2">
 </head>
-<body>
- <header><div class="wrap nav"><a href="../">‹ Trang chủ trường</a><button id="logout" hidden>Đăng xuất</button></div></header>
+<body class="tts-workspace tts-class-workspace">
+ <header><div class="wrap nav"><a href="../" class="ws-school-brand"><span class="ws-school-mark" aria-hidden="true">TTS</span><span>Trang chủ trường</span></a><button id="logout" hidden>Đăng xuất</button></div></header>
  <main class="wrap">
-  <section class="intro"><p class="badge">THCS VÀ THPT TRẦN TRƯỜNG SINH</p><h1>Lớp học số</h1><p>Bài giảng, thảo luận, nộp bài và xem nhận xét theo từng lớp.</p></section>
+  <section class="intro ws-hero"><p class="badge">THCS VÀ THPT TRẦN TRƯỜNG SINH</p><h1>Lớp học số</h1><p>Bài giảng, thảo luận, nộp bài và xem nhận xét theo từng lớp.</p></section>
   <p id="status" role="status" aria-live="polite">Đang kết nối…</p>
   <section id="login" class="card narrow" hidden>
    <h2>Đăng nhập Lớp học số</h2>
@@ -64,13 +65,15 @@
    <div id="class-selector" class="card" hidden><label>Chọn lớp<select id="classes"></select></label></div>
    <section id="classroom" hidden>
     <div id="class-heading" class="heading"></div>
+    <div class="ws-course-body">
     <nav id="course-tabs" aria-label="Phân hệ của lớp" class="course-tabs" hidden>
      <button type="button" data-view="lessons" aria-pressed="true">Bài giảng</button>
-     <button type="button" data-view="exams" aria-pressed="false">Kiểm tra JSON/PDF</button>
+     <button type="button" data-view="exams" aria-pressed="false">Kiểm tra</button>
      <button type="button" data-view="grades" aria-pressed="false">Chấm và xuất điểm</button>
      <button type="button" data-view="progress" aria-pressed="false">Đối chiếu tiến bộ</button>
      <button type="button" data-view="manage" aria-pressed="false" hidden>Lớp &amp; thành viên</button>
     </nav>
+    <div class="ws-course-content">
     <details id="teach" class="card" hidden><summary>Đăng bài giảng hoặc giao bài tập</summary>
      <form id="unit-form">
       <label>Loại nội dung<select name="kind"><option value="lesson">Bài giảng</option><option value="assignment">Bài tập</option></select></label>
@@ -118,6 +121,8 @@
     <div class="grid layout" id="unit-browser">
      <section class="card"><h2>Bài giảng và bài tập</h2><label>Tìm theo tiêu đề<input id="find" placeholder="Nhập tên bài"></label><div id="units"></div></section>
      <section id="content" class="card"><p>Chọn một bài để xem.</p></section>
+    </div>
+    </div>
     </div>
    </section>
   </section>
