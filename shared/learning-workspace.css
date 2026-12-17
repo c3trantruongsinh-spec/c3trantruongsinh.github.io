@@ -26,7 +26,7 @@
 .tts-workspace .ws-hero h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2}
 
 .tts-staff-workspace #app>.main-content{background:var(--ws-bg)}
-.tts-staff-workspace .sidebar{background:var(--ws-navy)}
+.tts-staff-workspace .sidebar{background:var(--ws-paper)}
 .tts-staff-workspace .sidebar-nav{padding-inline:.65rem}
 .tts-staff-workspace .sidebar-nav .nav-item{border-radius:9px;margin-block:2px;min-height:43px}
 .tts-staff-workspace .sidebar-nav .nav-item.active{background:#245672;color:#fff}
@@ -102,7 +102,7 @@
 }
 .tts-library .rl-card .rl-open:hover{background:#eaf4fc}
 .tts-staff-workspace .sidebar-nav .ws-nav-group{
-  margin-inline:0;padding:.48rem .72rem;border-radius:8px;background:#204c69
+  margin-inline:0;padding:.48rem .72rem;border-radius:8px;background:#204c69;color:white
 }
 @media(min-width:761px){
   .tts-library .ws-library-browser{grid-template-columns:minmax(170px,215px) minmax(0,1fr)}
