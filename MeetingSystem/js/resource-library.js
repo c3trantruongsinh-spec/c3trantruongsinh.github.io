@@ -162,10 +162,9 @@
         </form>
       </details>
       <p role="status" class="rl-feedback" data-post-status></p>
-      <div class="rl-panel ws-search-panel">
-        <label class="rl-search">Tìm học liệu<input type="search" placeholder="Ví dụ: hệ thức lượng" maxlength="100"></label>
-        <details class="ws-library-filters">
-          <summary>Lọc theo danh mục</summary>
+      <div class="ws-library-browser">
+        <details class="rl-panel ws-library-filters" open>
+          <summary>Bộ lọc học liệu</summary>
           <div class="rl-filters">
         <label>Tổ chuyên môn<select data-filter="team"></select></label>
         <label>Tác giả<select data-filter="author"></select></label>
@@ -177,7 +176,8 @@
         <label data-confirm-box hidden>Xác nhận<select data-confirm-filter><option value="">Tất cả trạng thái</option><option value="yes">Đã xác nhận</option><option value="no">Chưa xác nhận</option></select></label>
           </div>
         </details>
-      </div>
+        <div class="ws-library-results">
+          <div class="rl-panel ws-search-panel"><label class="rl-search">Tìm học liệu<input type="search" placeholder="Ví dụ: hệ thức lượng" maxlength="100"></label></div>
       <div class="rl-tools"><p role="status" data-status>Đang tải danh mục…</p><div class="rl-actions">
         <label>Sắp xếp<select data-sort><option value="recent">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="title">Tiêu đề A–Z</option><option value="author">Tác giả A–Z</option></select></label>
         <div class="rl-views" role="group" aria-label="Chế độ hiển thị">
@@ -185,6 +185,8 @@
         </div>
         <button type="button" data-reset>Xóa bộ lọc</button><button type="button" data-retry hidden>Thử lại kết nối</button></div></div>
       <ul class="rl-list" aria-label="Học liệu"></ul>
+        </div>
+      </div>
       <details class="rl-panel rl-stats" data-stats hidden>
         <summary><strong>Thống kê kho học liệu theo năm học</strong></summary>
         <label>Năm học báo cáo<select data-stats-year></select></label>
@@ -213,6 +215,7 @@
     container.replaceChildren(section);
 
     const q = sel => section.querySelector(sel);
+    if (window.matchMedia?.('(max-width: 760px)').matches) q('.ws-library-filters').open = false;
     const search = q('input[type="search"]'), status = q('[data-status]'), list = q('.rl-list'), retry = q('[data-retry]');
     const selects = [...section.querySelectorAll('[data-filter]')], labels = ['Tất cả tổ','Tất cả tác giả','Tất cả định dạng','Tất cả môn','Tất cả khối','Tất cả loại'];
     const sort = q('[data-sort]');
@@ -288,6 +291,10 @@
       if (all.length && !filtered.length) list.append(node('li','Không tìm thấy học liệu phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.','rl-panel'));
       for (const item of filtered) {
         const li = node('li','','rl-panel rl-card');
+        const cover = node('div','','ws-resource-cover');
+        cover.setAttribute('aria-hidden','true');
+        cover.append(node('span',item.format || 'Học liệu'),node('span',item.kind || 'Tài nguyên dạy học'));
+        li.append(cover);
         li.append(node('h3',item.title),node('p',[item.subject,item.grade === 'Dùng chung' ? item.grade : 'Khối '+item.grade,item.kind,item.team].filter(Boolean).join(' · '),'rl-meta'));
         li.append(node('span',item.format,'rl-format'));
         if (item.description) li.append(node('p',item.description));
