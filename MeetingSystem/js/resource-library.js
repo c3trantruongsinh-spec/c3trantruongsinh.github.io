@@ -287,6 +287,39 @@
       const order = {recent:(a,b)=>b.date.localeCompare(a.date)||(b.timestamp||0)-(a.timestamp||0),oldest:(a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.timestamp||0)-(b.timestamp||0),title:(a,b)=>collate(a.title,b.title),author:(a,b)=>collate(a.author||'\uFFFF',b.author||'\uFFFF')};
       filtered.sort((a,b)=>(order[sort.value]||order.recent)(a,b)||collate(a.title,b.title));
       status.textContent = all.length ? filtered.length + ' / ' + all.length + ' học liệu' : 'Chưa có học liệu trong kho.';
+      // Reports use only rows already authorized and displayed by the school library.
+      let actions = section.querySelector('[data-ntb-report]');
+      if (actions) actions.remove();
+      if (window.currentUser?.uid === uid && window.currentUser.role === 'admin' && filtered.length) {
+        actions = node('div','','rl-actions');
+        actions.dataset.ntbReport = '1';
+        const download = (format) => {
+          if (window.currentUser?.uid !== uid || window.currentUser.role !== 'admin' || !section.isConnected) return;
+          const rows = filtered.filter(x => x.live).map(x => ({
+            id:x.id,title:x.title,teacher:x.author,group:x.team,grade:x.grade,subject:x.subject,
+            kind:x.kind,year:x.year,date:x.date,confirmed:!!x.confirmed
+          }));
+          let data;
+          if(format==='json') data=JSON.stringify({schema:'TTS-KTNB-1',created:new Date().toISOString(),rows},null,2);
+          else {
+            const table = [['Năm học','Tổ','Giáo viên','Môn','Khối','Loại','Tên học liệu','Ngày','Xác nhận của tổ']];
+            rows.forEach(x=>table.push([x.year,x.group,x.teacher,x.subject,x.grade,x.kind,x.title,x.date,x.confirmed?'Đã xác nhận':'Chưa xác nhận']));
+            data='\ufeff'+table.map(line=>line.map(c=>'"'+String(c??'').replace(/^([=+@\s-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n');
+          }
+          const a=document.createElement('a');
+          a.href=URL.createObjectURL(new Blob([data],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}));
+          a.download='TTS-KTNB-'+new Date().toISOString().slice(0,10)+'.'+format;a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+        };
+        if(filtered.some(x=>x.live)){
+          actions.append(node('small','Bài Firebase theo bộ lọc · Chỉ dùng nội bộ'));
+          for (const format of ['csv','json']) {
+            const b=node('button',format==='csv'?'Xuất minh chứng CSV':'Xuất báo cáo JSON');
+            b.type='button'; b.onclick=()=>download(format); actions.append(b);
+          }
+          status.after(actions);
+        }
+      }
       list.replaceChildren();
       if (all.length && !filtered.length) list.append(node('li','Không tìm thấy học liệu phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.','rl-panel'));
       for (const item of filtered) {
