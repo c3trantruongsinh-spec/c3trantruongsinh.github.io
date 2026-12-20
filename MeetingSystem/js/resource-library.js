@@ -488,5 +488,42 @@
       }
     });
     await load();
+
+;(()=>{
+ const home='https://hoclieu-tts-binh.khakigoat129.chatgpt.site',target='school',parentWin=window.opener
+ if(!parentWin||new URLSearchParams(location.search).get('from')!=='ntb-hub')return
+ const ready=()=>{return section.isConnected&&window.currentUser?.uid===uid&&canPost()?member.name+' · '+member.team:''}
+ const channel=crypto.randomUUID()
+ let busy=false
+ const send=msg=>parentWin.postMessage({channel,target,protocol:'ntb-delivery-1',...msg},home)
+ const ping=()=>{try{send({op:'status',label:ready()})}catch{send({op:'status',label:''})}}
+ const respond=async ev=>{
+ if(ev.origin!==home||ev.source!==parentWin||ev.data?.target!==target||ev.data?.protocol!=='ntb-delivery-1')return
+ if(ev.data.op==='ping'){ping();return}
+ if(ev.data.channel!==channel||ev.data.op!=='deliver'||busy)return
+ const {ticket,dry,payload:x,label}=ev.data
+ if(!ticket||!x)return
+ const done=(ok,msg)=>send({op:'result',ticket,ok,msg})
+ busy=true
+ try{
+ if(!label||ready()!==label)throw Error('Kiểm tra lại tài khoản và lớp đang chọn.')
+ if(typeof x.title!=='string'||!x.title.trim()||x.title.length>140||typeof x.description!=='string'||x.description.length>350||!/^https:\/\//.test(x.url)||/[<>"'\s]/.test(x.url)||!['drive.google.com','docs.google.com','www.youtube.com','youtu.be','nguyenthanhbinhedu.online'].includes(new URL(x.url).hostname))throw Error('Kiểm tra tiêu đề và liên kết.')
+ 
+ const link=resourceUrl(x.url),subject=clean(x.subject,100),title=clean(x.title,140)
+ if(!link||!grades.includes(x.grade)||!kinds.includes(x.kind)||!subject)throw Error('Kho trường nhận liên kết Drive, Docs hoặc YouTube.')
+ if(posts.some(v=>v.link===link))throw Error('Liên kết đã có trong kho trường.')
+ if(dry)return done(true,'Hợp lệ · chờ xác nhận của tổ sau khi đăng')
+ const record={title,subject,link,grade:x.grade,kind:x.kind,authorId:uid,author:member.name,teamId:member.teamId,team:member.team,createdAt:firebase.database.ServerValue.TIMESTAMP}
+ const desc=clean(x.description,350)
+ if(desc)record.description=desc
+ await liveDb.ref(postsPath).push().set(record)
+ done(true,'Đã đăng · chờ tổ xác nhận')
+ load().catch(()=>{})
+
+ }catch(err){done(false,err.message||'Không gửi được. Kiểm tra trang đích.')}finally{busy=false}
+ }
+ window.addEventListener('message',respond);ping()
+})()
+
   };
 })();
