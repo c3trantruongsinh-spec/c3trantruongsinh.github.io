@@ -346,6 +346,12 @@
    const sid=edu.anchor(sec,i);
    part.append(node('summary',(i+1)+'. '+sec.title),formatted('p',sec.body,'content-body'));
    if(sec.link)part.append(link(sec.link,'Mở học liệu của phần ↗'));
+   else {
+    const last=String(sec.body||'').split('\n').pop();
+    if(/^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/|nguyenthanhbinhedu\.online\/quiz-slide\/)[^\s]+$/.test(last)){
+     const a=node('a','Mở học liệu của phần ↗','selected-link');a.href=last;a.target='_blank';a.rel='noopener noreferrer';part.append(a)
+    }
+   }
    for(const [qid,u] of modules) {
     const parent=u.learning?.parent;
     if(parent?.id!==id||(parent.sid??'p'+parent.part)!==sid)continue;
@@ -731,4 +737,40 @@
   };
   await Promise.all([chatLoad(),workLoad()]);
  }
+
+;(()=>{
+ const home='https://hoclieu-tts-binh.khakigoat129.chatgpt.site',target='teacher',parentWin=window.opener
+ if(!parentWin||new URLSearchParams(location.search).get('from')!=='ntb-hub')return
+ const ready=()=>{return user&&profile.role==='teacher'&&current&&edu?profile.title+' · '+current+' · '+(profile.name||'Giáo viên'):''}
+ const channel=crypto.randomUUID()
+ let busy=false
+ const send=msg=>parentWin.postMessage({channel,target,protocol:'ntb-delivery-1',...msg},home)
+ const ping=()=>{try{send({op:'status',label:ready()})}catch{send({op:'status',label:''})}}
+ const respond=async ev=>{
+ if(ev.origin!==home||ev.source!==parentWin||ev.data?.target!==target||ev.data?.protocol!=='ntb-delivery-1')return
+ if(ev.data.op==='ping'){ping();return}
+ if(ev.data.channel!==channel||ev.data.op!=='deliver'||busy)return
+ const {ticket,dry,payload:x,label}=ev.data
+ if(!ticket||!x)return
+ const done=(ok,msg)=>send({op:'result',ticket,ok,msg})
+ busy=true
+ try{
+ if(!label||ready()!==label)throw Error('Kiểm tra lại tài khoản và lớp đang chọn.')
+ if(typeof x.title!=='string'||!x.title.trim()||x.title.length>140||typeof x.description!=='string'||x.description.length>350||!/^https:\/\//.test(x.url)||/[<>"'\s]/.test(x.url)||!['drive.google.com','docs.google.com','www.youtube.com','youtu.be','nguyenthanhbinhedu.online'].includes(new URL(x.url).hostname))throw Error('Kiểm tra tiêu đề và liên kết.')
+ 
+ const ctx=requireTeacher()
+ const isDrive=/^https:\/\/(drive|docs)\.google\.com\//.test(x.url)
+ const content=edu.orderedLesson('',[{title:x.title,body:x.description||x.title,link:isDrive?x.url:''}])
+ if(!isDrive)content.sections[0].body+='\n'+x.url
+ if(modules.some(([,v])=>v.title===x.title))throw Error('Đã có bài cùng tên trong lớp.')
+ if(dry)return done(true,'Bài giảng hợp lệ')
+ await addContent(ctx,x.title,content,'lesson')
+ done(true,'Đã đăng bài giảng')
+ if(current===ctx.cid)refreshUnits(current).catch(()=>{})
+
+ }catch(err){done(false,err.message||'Không gửi được. Kiểm tra trang đích.')}finally{busy=false}
+ }
+ window.addEventListener('message',respond);ping()
+})()
+
 })();
