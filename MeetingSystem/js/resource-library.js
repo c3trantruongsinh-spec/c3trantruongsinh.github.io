@@ -290,7 +290,7 @@
       // Reports use only rows already authorized and displayed by the school library.
       let actions = section.querySelector('[data-ntb-report]');
       if (actions) actions.remove();
-      if (window.currentUser?.uid === uid && window.currentUser.role === 'admin' && filtered.length) {
+      if (window.currentUser?.uid === uid && window.currentUser.role === 'admin' && postAccess) {
         actions = node('div','','rl-actions');
         actions.dataset.ntbReport = '1';
         const download = (format) => {
@@ -311,8 +311,21 @@
           a.download='TTS-KTNB-'+new Date().toISOString().slice(0,10)+'.'+format;a.click();
           setTimeout(()=>URL.revokeObjectURL(a.href),3000);
         };
-        if(filtered.some(x=>x.live)){
-          actions.append(node('small','Bài Firebase theo bộ lọc · Chỉ dùng nội bộ'));
+        if(postAccess){
+          actions.append(node('small','Đã đọc Firebase · '+filtered.filter(x=>x.live).length+' / '+posts.length+' bài · Nội bộ'));
+          if(window.opener && new URLSearchParams(location.search).get('report')==='ntb'){
+            const send=node('button','Chuyển tổng hợp sang trang điều hành');
+            send.type='button';
+            send.onclick=()=>{
+              if(!postAccess||!section.isConnected||window.currentUser?.uid!==uid||window.currentUser.role!=='admin')return;
+              const rows=filtered.filter(x=>x.live).map((x,i)=>({id:String(i+1),teacher:x.author,group:x.team,subject:x.subject,kind:x.kind,year:x.year,confirmed:!!x.confirmed}));
+              const dest='https://nguyenthanhbinhedu.online';
+              if(!window.opener||window.opener.closed){send.textContent='Trang điều hành đã đóng. Hãy xuất JSON.';return}
+              window.opener.postMessage({schema:'TTS-KTNB-1',created:new Date().toISOString(),rows},dest);
+              send.textContent='Đã gửi yêu cầu · Xem kết quả ở trang điều hành';
+            };
+            actions.append(send);
+          }
           for (const format of ['csv','json']) {
             const b=node('button',format==='csv'?'Xuất minh chứng CSV':'Xuất báo cáo JSON');
             b.type='button'; b.onclick=()=>download(format); actions.append(b);
